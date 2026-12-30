@@ -1,6 +1,7 @@
 import { useLocale } from "./locale"
 import { useEffect, useRef, useState, type FormEvent } from "react"
 import { Film, Globe2, ImagePlus, Link2, LoaderCircle, Play, Sparkles, Trash2, X } from "lucide-react"
+import { completeBiliPreview } from "@/lib/bili-browser"
 import { byId, KINDS, normalize, tidy, type Entry, type Kind } from "@/lib/shows"
 import {
   parseSource,
@@ -150,9 +151,13 @@ export function Recommend({ value }: { value: Draft }) {
             body: JSON.stringify({ text: pending.text }),
             signal: abort.signal,
           })
-          const info = (await response.json()) as VideoInfo & { error?: string }
+          let info = (await response.json()) as VideoInfo & { error?: string }
           if (abort.signal.aborted) return
           if (!response.ok) throw new Error(info.error ? feedback(info.error) : t("暂时无法识别，仍可手动填写。", "We couldn’t fetch the details. You can enter them manually."))
+          if (info.browserLookup && !info.matched) {
+            info = await completeBiliPreview(info, abort.signal)
+            if (abort.signal.aborted) return
+          }
           const item = info.matched ? all.get(info.matched) : undefined
           if (item) {
             choose(item, info.url)

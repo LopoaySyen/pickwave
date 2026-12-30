@@ -30,6 +30,7 @@ export type VideoInfo = {
   url: string
   platform: Platform
   cover?: string
+  browserLookup?: boolean
   matched?: string
   notice?: string
 }

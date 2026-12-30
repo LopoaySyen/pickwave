@@ -1,4 +1,5 @@
 import { Buffer } from "node:buffer"
+import { biliCoverUrl, biliInfo, biliViewUrl, type BiliData } from "./bili"
 import { parseSource, type Source, type VideoInfo } from "./video"
 
 const read = (url: string, ms = 4500) => fetch(url, { redirect: "manual", signal: AbortSignal.timeout(ms) })
@@ -22,21 +23,24 @@ export async function expandShortLink(source: Source): Promise<Source> {
   }
 }
 
-type BiliData = {
-  bvid: string
-  title: string
-  owner: { name: string }
-  pic: string
-  duration: number
-  pages?: Array<{ page: number; part: string; duration: number }>
-}
-
 async function bilibili(source: Source) {
-  const code = source.bv ? "bvid=" + source.bv : "aid=" + source.av
-  const response = await read("https://api.bilibili.com/x/web-interface/view?" + code)
-  if (!response.ok) return
-  const result = (await response.json()) as { code: number; data?: BiliData }
-  if (result.code === 0 && result.data?.title) return result.data
+  try {
+    const response = await fetch(biliViewUrl(source), {
+      headers: { Accept: "application/json", "User-Agent": "Pickwave/1.0 (+https://github.com/LopoaySyen/pickwave)" },
+      redirect: "manual",
+      signal: AbortSignal.timeout(4500),
+    })
+    if (!response.ok) {
+      console.warn("Bili preview: API HTTP", response.status)
+      await response.body?.cancel()
+      return
+    }
+    const result = (await response.json()) as { code: number; data?: BiliData }
+    if (result.code === 0 && result.data?.title) return result.data
+    console.warn("Bili preview: API code", Number(result.code))
+  } catch (error) {
+    console.warn("Bili preview: API", error instanceof Error ? error.name : "network error")
+  }
 }
 
 export async function resolveVideo(source: Source) {
@@ -57,9 +61,9 @@ export async function resolveVideo(source: Source) {
 
 async function thumbnail(url: string) {
   try {
-    const parsed = new URL(url)
-    if (!/^i[0-9]+\.hdslb\.com$/.test(parsed.hostname) || !parsed.pathname.startsWith("/bfs/")) return
-    const response = await read("https://" + parsed.hostname + parsed.pathname + "@640w_360h_1c.webp", 3000)
+    const thumbnailUrl = biliCoverUrl(url)
+    if (!thumbnailUrl) return
+    const response = await read(thumbnailUrl, 3000)
     if (!response.ok) return
     const type = response.headers.get("content-type")?.split(";")[0]
     if (type !== "image/webp" && type !== "image/jpeg") return
@@ -81,25 +85,14 @@ export async function fetchVideoInfo(source: Source): Promise<VideoInfo> {
   }
   try {
     if (source.bv || source.av) {
-      const info = await bilibili(source)
-      if (info) {
-        const page = info.pages?.find((part) => part.page === source.part)
-        if ((source.part || 1) > 1 && !page) {
-          result.notice = "没找到这个分 P，请核对链接里的 p 参数。"
-          return result
-        }
-        const multi = (info.pages?.length || 0) > 1
-        result.url = source.publicUrl.replace("/av" + source.av + "/", "/" + info.bvid + "/")
-        result.title =
-          info.title +
-          (multi && page
-            ? " · P" + page.page + (page.part && page.part !== info.title ? " " + page.part : "")
-            : "")
-        result.creator = info.owner.name
-        result.duration = page?.duration || info.duration
-        result.cover = await thumbnail(info.pic)
-        return result
+      const data = await bilibili(source)
+      const info = data && biliInfo(source, data)
+      if (data && info) {
+        if (info.title) info.cover = await thumbnail(data.pic)
+        return info
       }
+      result.browserLookup = true
+      result.url = source.publicUrl
     } else if (source.youtube) {
       const response = await read(
         "https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent(source.publicUrl),
