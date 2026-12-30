@@ -1,0 +1,41 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1798572578239,
+      "tag": "0000_flippant_demogoblin",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1798607918307,
+      "tag": "0001_creator_videos",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1798615265709,
+      "tag": "0002_recommendation_scope",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1798634637969,
+      "tag": "0003_anonymous_notes",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1798635952657,
+      "tag": "0004_group_management",
+      "breakpoints": true
+    }
+  ]
+}

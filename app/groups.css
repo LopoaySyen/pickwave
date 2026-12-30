@@ -1,0 +1,59 @@
+.dialog.d-manage {width:min(520px, calc(100% - 28px))}
+.dialog .club-summary {margin-top:4px; font-size:.92rem; color:var(--muted)}
+.manage-switch {display:grid; grid-template-columns:1fr 1fr; padding:4px; background:var(--faint); border:1.5px solid var(--ink); border-radius:28px}
+.manage-switch button {min-height:38px; font-size:.95rem; font-weight:700; border-radius:24px; border:1.5px solid transparent; color:#676258}
+.manage-switch button:hover {color:var(--ink)}
+.manage-switch [aria-pressed=true] {color:var(--ink); border-color:var(--ink); background:var(--gold); box-shadow:0 2px 0 var(--ink)}
+.club-fields, .code-editor {display:grid; gap:14px; grid-template-columns:minmax(0,1fr) 132px}
+.join-toggle {display:flex; align-items:center; justify-content:space-between; gap:15px; border-block:1px dashed var(--line); padding:15px 0}
+.join-toggle b, .code-title {font-size:.9375rem; font-weight:650}
+.join-toggle .help {margin-top:4px}
+.join-toggle [role=switch] {height:28px; width:49px; flex:none; padding:3px; justify-content:flex-start; border:1.6px solid var(--ink); border-radius:24px; background:#e3e0d8}
+.join-toggle [role=switch]::after {content:""; width:19px; height:19px; border-radius:100%; background:var(--ink); transition:transform .18s ease}
+.join-toggle [aria-checked=true] {background:var(--gold)}
+.join-toggle [aria-checked=true]::after {transform:translateX(20px)}
+.code-editor {margin:8px 0 5px}
+.code-editor .btn {font-size:.91rem; padding-inline:10px}
+.code-editor .field .code-input:not([hidden]) {font:700 1.07rem ui-monospace,monospace; letter-spacing:.1em}
+.dialog .code-warning {color:#ac411f}
+.club-exit {text-align:center; border-top:1px solid var(--line); padding-top:12px; margin-bottom:-8px}
+.club-exit button {font-size:.89rem; font-weight:550}
+.member-search {position:relative; margin-block:12px}
+.member-search svg {position:absolute; top:14px; left:13px; color:var(--muted)}
+.member-search input:not([hidden]) {padding-left:39px}
+.member-list {list-style:none; margin:0; padding:0 3px; max-height: min(45dvh, 420px); overflow-y:auto; scrollbar-width:thin; overscroll-behavior:contain}
+.club-roster > p + .member-list {margin-top:6px}
+.member-list li+li {border-top:1px solid var(--line)}
+.member-line {min-height:57px; display:flex; align-items:center; gap:10px; padding-block:8px}
+.member-line .avatar {width:33px; height:33px}
+.member-line b {font-size:.965rem; overflow-wrap:anywhere; flex:1}
+.member-line small {color:var(--muted); font-weight:500; white-space:nowrap}
+.role-tag {display:inline-flex; align-items:center; gap:4px; flex:none; border-radius:7px; padding:4px 7px; font-weight:600; color:#787267; font-size:.8rem}
+.role-tag.owner {color:#724800; background:#fff0b9}
+.role-tag.admin {color:#246258; background:#dff4ec}
+.member-more {padding:8px; font-size:.88rem; gap:2px; border-radius:12px}
+.member-more:hover, .member-more[aria-expanded=true] {background:var(--faint)}
+.member-more[aria-expanded=true] svg {transform:rotate(180deg)}
+.member-actions {display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; padding-bottom:12px}
+.member-actions button {font-size:.89rem; font-weight:650; padding:8px 12px; border-radius:20px; background:var(--faint)}
+.member-actions .danger-text {background:#fff0ec}
+.member-actions button:hover {box-shadow:inset 0 0 0 1px currentColor}
+.member-actions .accept {background:var(--gold)}
+.member-confirm {margin-bottom:12px; padding:14px; background:var(--faint); border-radius:14px}
+.member-confirm p {font-size:.925rem; color:var(--ink)}
+.member-confirm .member-actions {padding:12px 0 0}
+.member-confirm button:first-child {background:#fff}
+@media (max-width:520px) {
+  .club-fields, .code-editor {grid-template-columns:minmax(0,1fr) 103px; gap:10px}
+  .club-form .code-editor .btn {font-size:.86rem; padding:7px; gap:5px}
+  .club-form .field input:not([hidden]) {padding-inline:10px}
+  .club-form .code-editor .field .code-input:not([hidden]) {letter-spacing:.06em; font-size:1rem}
+  .join-toggle {padding-block:12px}
+  .join-toggle .help, .club-form .help, .club-roster .help {font-size:.83rem}
+  .member-line {gap:5px}
+  .member-line b {font-size:.9rem}
+  .member-line .avatar {width:29px; height:29px; margin-right:3px; font-size:.86rem}
+  .member-more, .role-tag {padding-inline:5px}
+  .member-actions {gap:5px}
+  .member-actions button {padding:9px 8px; font-size:.83rem}
+}

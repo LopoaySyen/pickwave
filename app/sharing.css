@@ -1,0 +1,64 @@
+/* Distribution controls in the recommendation form and the group editor. */
+.sync-field {gap:8px}
+.sync-field legend {margin:0 0 7px}
+.scope-switch {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.scope-switch button {font-size:.92rem; min-height:41px; padding:6px 9px; border-radius:12px; color:#625f56; background:white; border:1.4px solid #dedbd1;gap:7px}
+.scope-switch button[aria-pressed="true"] {border-color:#d5a527; background:#ffecaf; color:var(--ink);font-weight:700}
+.scope-switch button:hover,.sync-field .choose-clubs button:hover {border-color:#c19622}
+.scope-switch button span {display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:20px;background:#26241f13;font:650 .76rem/1 Arial, sans-serif}
+.scope-switch button[aria-pressed="true"] span {background:#ffffffb0}
+.dialog .scope-tip {line-height:1.55; font-weight:400; font-size:.845rem; color:#716d64}
+.sync-field .choose-clubs {margin-top:3px;max-height:160px; overflow-y:auto; scrollbar-width:thin;padding:3px; margin-inline:-3px}
+.sync-field .choose-clubs button {font-weight:500; border-radius:20px; padding:6px 11px;text-align:left;gap:5px}
+.sync-field .choose-clubs button[aria-pressed="true"] {background:var(--gold); color:var(--ink);border-color:#e2b638;font-weight:650}
+.sync-field .choose-clubs svg,.sync-notice svg,.edit-groups svg {flex-shrink:0}
+.scope-foot {display:flex; justify-content:space-between; gap:9px; align-items:center}
+.scope-foot button.text-button {flex-shrink:0; font-size:.82rem; padding:2px 3px; text-decoration:underline; text-underline-offset:3px}
+.dialog .sync-notice {display:flex;gap:8px;align-items:flex-start; background:#fff4d2; color:#65552b; padding:12px 14px; border-radius:12px; font-size:.88rem; line-height:1.65}
+.sync-notice svg {margin-top:3px}
+.d-sharing .actions {justify-content:flex-end}
+.d-sharing .actions .btn {flex:1}
+.d-sharing .actions .btn.dark {flex:1.55}
+.d-sharing .chosen>div {overflow:hidden}
+.d-sharing .chosen h3 {display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.d-sharing .field {gap:10px}
+.d-sharing .help {border-top:1px solid var(--line);padding-top:14px}
+.d-sharing .chosen p {overflow-wrap:anywhere}
+.editable-card {display:flex;flex-direction:column;align-items:stretch;gap:12px}
+.cards.grid .editable-card .card-main {height:auto; flex:1}
+.edit-groups {display:flex; gap:6px; min-height:35px; padding:7px 11px; border:1px solid var(--line); background:var(--faint); color:#5c574c; border-radius:11px; font-size:.84rem; justify-content:flex-start; font-weight:500; white-space:nowrap}
+.edit-groups span {min-width:0;overflow:hidden;text-overflow:ellipsis}
+.edit-groups svg:last-child {margin-left:auto; color:#8b8272}
+.edit-groups:hover {background:#fff0bc; border-color:#ebc553; color:var(--ink)}
+.edit-groups:hover svg:last-child {color:var(--ink);transform:rotate(-10deg)}
+.compact.count-1 .edit-groups {align-self:flex-start; min-width:160px; background:var(--paper)}
+@media(min-width:731px){
+  .compact.count-1 .editable-card {flex-direction:row; align-items:center;gap:16px}
+  .compact.count-1 .edit-groups {max-width:30%}
+  .compact.count-1 .editable-card .card-main {min-width:0}
+  .compact.count-1 .edit-groups {margin-right:8px;align-self:center}
+  .compact.count-1 .editable-card .save-flag {top:12px;right:12px}
+}
+@media(max-width:730px){
+  .editable-card {gap:9px}
+  .compact.count-1 .edit-groups {align-self:stretch; min-width:0}
+}
+@media(max-width:510px){
+  .editable-card .handmade-video:has(b) {padding-inline:7%}
+  .editable-card .art-frame:has(.watched) .handmade-video b {-webkit-line-clamp:1; font-size:.83rem}
+  .editable-card .art-frame:has(.watched) .handmade-video {padding-bottom:17%}
+  .scope-switch button {padding:5px 7px;min-height:38px; font-size:.865rem;gap:5px}
+  .scope-switch button span {min-width:17px;height:17px;font-size:.71rem}
+  .scope-switch button svg {width:16px}
+  .dialog .scope-tip {font-size:.8rem}
+  .sync-field .choose-clubs {max-height:132px}
+  .sync-field .choose-clubs button {font-size:.84rem}
+  .edit-groups {font-size:.795rem; gap:5px; padding-inline:9px}
+  .d-sharing .actions {gap:10px}
+}
+@media(max-width:360px){
+  .scope-switch {gap:6px}
+  .scope-switch button {padding-inline:3px; gap:4px}
+  .scope-switch button span {padding-inline:4px}
+  .edit-groups {padding-inline:7px;gap:4px}
+}

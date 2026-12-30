@@ -1,0 +1,1 @@
+ALTER TABLE `recommendations` ADD `publish_note` integer DEFAULT 0 NOT NULL;

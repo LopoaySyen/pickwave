@@ -1,0 +1,1 @@
+ALTER TABLE `recommendations` ADD `share_scope` text DEFAULT 'selected' NOT NULL;
