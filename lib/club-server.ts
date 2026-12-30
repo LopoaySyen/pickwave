@@ -15,7 +15,7 @@ import {
   type Entry,
   type Kind,
 } from "./shows"
-import { parseSource, PLATFORMS, splitShare, type Source, type Platform } from "./video"
+import { parseSource, PLATFORMS, preferredPublicUrl, splitShare, type Source, type Platform } from "./video"
 import { resolveVideo } from "./video-server"
 
 export const database = () => {
@@ -56,7 +56,7 @@ export async function board(user: User | null): Promise<Board> {
     db
       .prepare(
         `SELECT p.id, p.title, p.kind, p.year, p.platform, p.creator, p.duration,
-        COALESCE(MAX(r.public_url),'') AS publicUrl,
+        json_group_array(DISTINCT r.public_url) FILTER (WHERE r.public_url<>'') AS publicUrls,
         json_group_array(r.note) FILTER (WHERE r.publish_note=1 AND r.note<>'') AS publicNotes,
         CASE WHEN p.cover IS NOT NULL THEN '/api/cover/' || p.id ELSE '' END AS poster,
         COUNT(r.user_id) AS votes, COALESCE(MAX(r.created), 0) AS recent
@@ -111,12 +111,12 @@ export async function board(user: User | null): Promise<Board> {
   return {
     user: user ? { name: user.name } : null,
     shows: shows.results.map(
-      (row) =>
+      ({ publicUrls, ...row }) =>
         ({
           ...row,
           publicNotes: JSON.parse(String(row.publicNotes)),
           poster: byId.get(String(row.id))?.poster || row.poster,
-          publicUrl: byId.get(String(row.id))?.publicUrl || row.publicUrl,
+          publicUrl: byId.get(String(row.id))?.publicUrl || preferredPublicUrl(JSON.parse(String(publicUrls))),
         }) as Entry,
     ),
     people: Number(total.results[0].people),
@@ -483,18 +483,18 @@ async function recommend(user: User, input: Input) {
     input.kind === "自媒体" || (typeof input.id === "string" && byId.get(input.id)?.kind === "自媒体")
   let source = raw ? (video ? splitShare(raw)?.source : parseSource(raw)) || null : null
   if (raw && !source) throw new ClubError("请填写有效的观看链接，或留空。")
-  if (source && video) source = await resolveVideo(source)
+  if (source) source = await resolveVideo(source)
   const url = source?.url || ""
-  const publicUrl = video && input.publish === true ? source?.publicUrl || "" : ""
   const id = await program(input, source)
-  if (
-    !input.id &&
-    (await db
-      .prepare("SELECT 1 FROM recommendations WHERE user_id=? AND program_id=?")
-      .bind(user.id, id)
-      .first())
-  )
+  const previous = await db
+    .prepare("SELECT url, public_url FROM recommendations WHERE user_id=? AND program_id=?")
+    .bind(user.id, id)
+    .first<{ url: string; public_url: string }>()
+  if (!input.id && previous)
     throw new ClubError("你已经推荐过这个节目，请在「我推荐的」中编辑。", 409)
+  // Editing a note never republishes a previously private link.
+  const wasPrivate = previous?.url === raw && !previous.public_url
+  const publicUrl = wasPrivate ? "" : source?.publicUrl || ""
   const now = Date.now()
   const writes = [
     db

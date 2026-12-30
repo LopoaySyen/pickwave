@@ -78,7 +78,7 @@ function categoryFor(link: URL, platform: Platform): Kind | undefined {
 export type Source = {
   url: string
   platform: Platform
-  // The cleaned address may be published only if a contributor opts in.
+  // A public content address without share parameters. Empty when no safe address is known.
   publicUrl: string
   identity: string
   bv?: string
@@ -100,6 +100,61 @@ export type VideoInfo = {
   browserLookup?: boolean
   matched?: string
   notice?: string
+}
+
+// Keep only known content routes. Short links, profiles, invites and private
+// shares must not fall back to their raw URLs on the public board.
+const publicPaths: Partial<Record<Platform, RegExp>> = {
+  "B站": /^\/(?:bangumi\/(?:play|media)|cinema\/play)\/(?:ep|ss|md)\d+\/?$/,
+  "快手": /^\/(?:short-video|photo)\/[\w-]+\/?$/,
+  "微博": /^\/(?:\d+\/[a-zA-Z0-9]+|(?:detail|status)\/\w+|tv\/show\/[\d:]+)\/?$/,
+  "西瓜视频": /^\/(?:video\/)?\d+\/?$/,
+  "今日头条": /^\/(?:article|video)\/\d+\/?$/,
+  AcFun: /^\/(?:v\/ac\d+|bangumi\/aa[\d_]+)\/?$/,
+  Instagram: /^\/(?:reel|p|tv)\/[\w-]+\/?$/,
+  Facebook: /^\/(?:reel\/\d+|[\w.]+\/videos\/\d+)\/?$/,
+  X: /^\/\w+\/status\/\d+\/?$/,
+  "腾讯视频": /^\/x\/(?:cover\/[\w-]+(?:\/[\w-]+)?|page\/[\w-]+)\.html$/,
+  "爱奇艺": /^\/(?:[va]_[\w-]+\.html|play\/[\w%-]+)\/?$/,
+  "优酷": /^\/(?:v_show|video)\/id_[\w=-]+\.html$/,
+  "芒果TV": /^\/(?:b|h)\/\d+\/\d+\.html$/,
+  "搜狐视频": /^\/(?:\d+\/)?[\w=.-]+\.s?html$/,
+  "乐视视频": /^\/(?:ptv\/vplay|vplay)\/\d+\.html$/,
+  "央视网": /^\/\d{4}\/\d{2}\/\d{2}\/VIDE\w+\.shtml$/,
+  "1905电影网": /^\/(?:vod\/play|mdb\/film)\/\d+\.s?html$/,
+  Netflix: /^\/(?:[a-z-]+\/)?(?:title|watch)\/\d+\/?$/i,
+  "Disney+": /^\/(?:[a-z-]+\/)?(?:movies|series|play|browse\/entity)\/[\w%:-]+(?:\/[\w-]+)?\/?$/i,
+  "Apple TV": /^\/(?:[a-z-]+\/)?(?:show|movie|episode)\/[\w%-]+\/umc\.[\w.]+\/?$/i,
+  "Prime Video": /^\/detail\/(?:[\w%-]+\/)?[\w-]+\/?$/,
+  "HBO Max": /^\/(?:[a-z-]+\/)?(?:show|shows|movie|movies|video)\/[\w-]+(?:\/[\w-]+)?\/?$/,
+  "豆瓣": /^\/(?:(?:movie|tv)\/)?subject\/\d+\/?$/,
+  IMDb: /^\/title\/tt\d+\/?$/,
+  TMDB: /^\/(?:tv|movie)\/\d+(?:-[\w%-]+)?\/?$/,
+}
+
+export function isInfoPage(platform?: string) {
+  return platform === "豆瓣" || platform === "IMDb" || platform === "TMDB"
+}
+
+// Prefer a playable source when other recommendations only link to a listing.
+export function preferredPublicUrl(urls: string[]): string {
+  return urls.find(url => !isInfoPage(platformOf(new URL(url).hostname))) || urls[0] || ""
+}
+
+function publicContentUrl(link: URL, platform: Platform) {
+  if (shortHosts.has(link.hostname) || link.port) return ""
+  const path = link.pathname
+  if (platform === "腾讯视频" && path.startsWith("/x/"))
+    return publicPaths[platform]?.test(path) ? "https://v.qq.com" + path : ""
+  if (platform === "Facebook" && /^\/watch\/?$/.test(path)) {
+    const id = link.searchParams.get("v")
+    if (id && /^\d+$/.test(id)) return "https://www.facebook.com/watch/?v=" + id
+  }
+  if (platform === "视频号" && link.hostname === "channels.weixin.qq.com" && path === "/web/pages/feed") {
+    const id = link.searchParams.get("id")
+    if (id && /^[\w-]+$/.test(id)) return "https://channels.weixin.qq.com/web/pages/feed?id=" + id
+  }
+  return publicPaths[platform]?.test(path) ? "https://" + link.hostname + path : ""
 }
 
 const bvPattern = /^BV[a-z0-9]{10}$/i
@@ -154,6 +209,8 @@ export function parseSource(value: string): Source | null {
     }
   }
   if (platform === "抖音") {
+    const note = link.pathname.match(/^\/note\/(\d+)\/?$/)?.[1]
+    if (note) return { platform, kind, url, publicUrl: "https://www.douyin.com/note/" + note, identity: "douyin:" + note }
     const id = link.pathname.match(/\/video\/(\d+)/)?.[1] || query.get("modal_id")
     if (id && /^\d+$/.test(id))
       return { platform, kind, url, publicUrl: "https://www.douyin.com/video/" + id, identity: "douyin:" + id }
@@ -170,7 +227,7 @@ export function parseSource(value: string): Source | null {
   }
   if (platform === "Vimeo" && /^\/\d+\/?$/.test(link.pathname))
     return { platform, kind, url, publicUrl: "https://vimeo.com/" + parts[0], identity: "vimeo:" + parts[0] }
-  if (platform === "TikTok" && /^\/@[\w.]+\/video\/\d+/.test(link.pathname))
+  if (platform === "TikTok" && /^\/@[\w.]+\/video\/\d+\/?$/.test(link.pathname))
     return { platform, kind, url, publicUrl: "https://www.tiktok.com/" + parts.slice(0,3).join("/"), identity: "tiktok:" + parts[2] }
   // Keep content-specific parameters on other platforms. Only common tracking fields are ignored.
   const normalized = new URL(url)
@@ -183,7 +240,7 @@ export function parseSource(value: string): Source | null {
       normalized.searchParams.delete(key)
   }
   normalized.searchParams.sort()
-  return { platform, kind, short, url, publicUrl: "", identity: "url:" + normalized.href }
+  return { platform, kind, short, url, publicUrl: publicContentUrl(link, platform), identity: "url:" + normalized.href }
 }
 
 export function splitShare(input: string) {

@@ -25,7 +25,7 @@ import {
   X,
 } from "lucide-react"
 import { catalog, normalize } from "@/lib/shows"
-import { parseSource, splitShare } from "@/lib/video"
+import { isInfoPage, parseSource, splitShare } from "@/lib/video"
 import { Poster, Toast } from "./Artwork"
 import { errorText, useCinema, type Modal } from "./store"
 import { Recommend } from "./Recommend"
@@ -225,7 +225,7 @@ function Rules() {
       <section>
         <h3>{t("全站的公约数", "Community picks")}</h3>
         <p>
-          {t("公开榜显示推荐人数和匿名推荐语，不显示推荐人的昵称或群组。点开节目就能读到全部公开推荐语。每人每个节目只算一票，分享到多个群也一样。选「全员推荐」可以只看所有参与推荐的人都选了的节目。", "The public list shows votes and anonymous notes. Names and groups stay private. Open a pick to read all public notes. Each person gets one vote per title, even if they share it in several groups. Choose “Unanimous” to see picks recommended by every contributor.")}
+          {t("公开榜显示推荐人数和匿名推荐语，不显示推荐人的昵称或群组。打开详情可跳转到原平台，缺少观看链接时可以点「搜索观看」。每人每个节目只算一票，分享到多个群也一样。选「全员推荐」可以只看所有参与推荐的人都选了的节目。", "The public list shows votes and anonymous notes. Names and groups stay private. Open a pick to visit the original platform or search for where to watch. Each person gets one vote per title, even if they share it in several groups. Choose “Unanimous” to see picks recommended by every contributor.")}
         </p>
       </section>
       <section>
@@ -417,9 +417,11 @@ function Details({ value }: { value: Kind<"detail"> }) {
   )
   const desc = entry.description || catalog.find((x) => x.id === show.id)?.description
   const video = entry.kind === "自媒体"
-  const watch = video
-    ? shares.find((s) => s.url)?.url || (personal && pick?.url) || entry.publicUrl
-    : undefined
+  const watch = shares.find(s => s.url)?.url || (personal && pick?.url) || entry.publicUrl
+  const provider = (watch && parseSource(watch)?.platform) || entry.platform
+  const infoOnly = isInfoPage(provider)
+  const query = encodeURIComponent([entry.title, video ? entry.creator : entry.year || "", en ? "watch" : "观看"].filter(Boolean).join(" "))
+  const searchUrl = "https://www.bing.com/search?q=" + query
   const votes = group && notes.length
     ? notes.length
     : personal && "groupCount" in show ? show.votes : entry.votes
@@ -457,13 +459,21 @@ function Details({ value }: { value: Kind<"detail"> }) {
         </div>
       </div>
       {watch && (
-        <a href={watch} className="btn watch-link" target="_blank" rel="noopener noreferrer">
-          <Play size={17} fill="currentColor" />
-          {entry.platform === "B站"
-            ? t("在 B 站观看", "Watch on Bilibili")
-            : entry.platform && entry.platform !== "其他平台"
-              ? en ? "Watch on " + label(entry.platform) : "在" + entry.platform + "观看"
-              : t("打开原视频", "Watch original")}
+        <a href={watch} className={"btn " + (infoOnly ? "vanilla" : "watch-link")} target="_blank" rel="noopener noreferrer">
+          {infoOnly ? <Link2 size={17} /> : <Play size={17} fill="currentColor" />}
+          {infoOnly
+            ? en ? "View on " + label(provider) : "在" + provider + "查看详情"
+            : provider && provider !== "其他平台"
+              ? en ? "Watch on " + label(provider) : "在" + provider + "观看"
+              : t("打开观看链接", "Watch now")}
+          <ExternalLink size={15} />
+        </a>
+      )}
+      {(!watch || infoOnly) && (
+        <a href={searchUrl} className="btn watch-link" target="_blank" rel="noopener noreferrer"
+          title={t("在必应搜索观看方式", "Search Bing for where to watch")}>
+          <Search size={17} />
+          {t("搜索观看", "Find where to watch")}
           <ExternalLink size={15} />
         </a>
       )}
@@ -592,7 +602,7 @@ function ExportSheet({ value }: { value: Kind<"export"> }) {
       {value.items.some((s) => s.publicUrl) && (
         <label className="checkbox">
           <input type="checkbox" checked={withLinks} onChange={(e) => setWithLinks(e.target.checked)} />
-          {t("附上已公开的视频链接", "Include public video links")}
+          {t("附上公开的作品链接", "Include public links")}
         </label>
       )}
       <label className="field">

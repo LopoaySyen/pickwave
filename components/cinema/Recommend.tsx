@@ -79,7 +79,6 @@ export function Recommend({ value }: { value: Draft }) {
   const [note, setNote] = useState(pick?.note || "")
   const [publishNote, setPublishNote] = useState(pick ? !!pick.publishNote : true)
   const [url, setUrl] = useState(pick?.url || initial?.publicUrl || initialLink)
-  const [publish, setPublish] = useState(!!pick?.publicUrl)
   const [watched, setWatched] = useState(
     selected && library.has(selected.id) ? !!library.get(selected.id)?.watched : true,
   )
@@ -92,7 +91,7 @@ export function Recommend({ value }: { value: Draft }) {
   const manualKind = useRef(false)
   const extracted = url.trim() ? splitShare(url)?.source : undefined
   const catalogVideo = selected && byId.has(selected.id) && video
-  const publishable = video && !!extracted?.publicUrl && !catalogVideo
+  const shareLink = !!extracted?.publicUrl && !(pick?.url === url && !pick.publicUrl)
 
   function choose(item?: Entry, link = "") {
     const previous = data.picks.find((p) => p.id === item?.id)
@@ -112,7 +111,6 @@ export function Recommend({ value }: { value: Draft }) {
       setPublishNote(previous ? !!previous.publishNote : true)
     }
     setUrl(previous?.url || link || item?.publicUrl || "")
-    setPublish(!!previous?.publicUrl)
     setWatched(item && library.has(item.id) ? !!library.get(item.id)?.watched : true)
     setPending(null)
     setNotice("")
@@ -124,7 +122,6 @@ export function Recommend({ value }: { value: Draft }) {
     setUrl(text)
     setError("")
     setNotice("")
-    setPublish(false)
     const share = splitShare(text)
     const prior = autofilled.current
     const replaced = splitShare(url)?.source.identity !== share?.source.identity
@@ -256,7 +253,6 @@ export function Recommend({ value }: { value: Draft }) {
         note,
         publishNote,
         url: extracted?.url || "",
-        publish: publishable && publish,
         watched,
         ...sharing,
         cover,
@@ -401,7 +397,6 @@ export function Recommend({ value }: { value: Draft }) {
                   onChange={(e) => {
                     manualKind.current = true
                     setKind(e.target.value === "影视" ? "电影" : e.target.value as Kind | "")
-                    setPublish(false)
                   }}
                 >
                   <option value="">{t("通用", "General")}</option>
@@ -508,10 +503,7 @@ export function Recommend({ value }: { value: Draft }) {
             maxLength={4096}
             placeholder={t("观看链接（选填）", "Watch link (optional)")}
             value={url}
-            onChange={(e) => {
-              setUrl(e.target.value)
-              setPublish(false)
-            }}
+            onChange={e => setUrl(e.target.value)}
           />
         </label>
       )}
@@ -540,12 +532,6 @@ export function Recommend({ value }: { value: Draft }) {
       </div>
       <GroupSelector value={sharing} onChange={setSharing} />
       <div className="rec-flags">
-        {publishable && (
-          <label className="checkbox">
-            <input type="checkbox" checked={publish} onChange={(e) => setPublish(e.target.checked)} />
-            {t("在公开榜分享原链接", "Include the link in Public")}
-          </label>
-        )}
         <label className="checkbox">
           <input type="checkbox" checked={watched} onChange={(e) => setWatched(e.target.checked)} />
           {t("我已经看过了", "I’ve already watched this")}
@@ -560,7 +546,9 @@ export function Recommend({ value }: { value: Draft }) {
           {(sharing.scope === "all" && data.clubs.length > 0) || (sharing.scope === "selected" && sharing.groups.length > 0)
             ? t("群友可见你的昵称和推荐语。", "Groups you share with can see your name and note. ")
             : sharing.scope === "selected" ? t("这条推荐不会同步给群友。", "No groups will receive this pick. ") : ""}
-          {publishable && publish ? t("公开链接会去掉分享参数。", "Public links omit tracking parameters.") : ""}
+          {shareLink
+            ? t("广场会展示去掉分享参数的作品链接。", "Public links omit sharing parameters.")
+            : url && !pending ? t("此链接不公开，广场可按标题搜索。", "This link stays private. Visitors can search by title.") : ""}
         </span>
       </p>
       {error && (

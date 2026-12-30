@@ -70,7 +70,7 @@ Your local database is independent of the live site. To try this with two accoun
 <summary><strong>Who can see my picks?</strong></summary>
 
 - **Groups** see your username, note and group link. **All groups** keeps sharing with new groups. Choosing **Selected** and selecting every group shares only with the ones you’ve joined so far.
-- **Public** counts every recommendation, even if you select no groups. It omits usernames and group names. Notes on new picks appear anonymously by default. You can control the public note and video link separately. Leave personal details out of public notes.
+- **Public** counts every recommendation, even if you select no groups. It omits usernames and group names. Notes on new picks appear anonymously by default. You can turn off public notes. New picks share a clean link to the content by default. When no public viewing link is available, choose **Find where to watch** to search by title. Leave personal details out of public notes.
 - **Watchlist and Watched** are private and don’t count as votes. Copied and downloaded lists exclude notes and private group links.
 
 </details>

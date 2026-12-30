@@ -1,7 +1,7 @@
 // Run with node --import tsx --test tests/link-preview.test.mjs
 import test from "node:test"
 import assert from "node:assert/strict"
-import { parseSource, splitShare } from "../lib/video.ts"
+import { parseSource, preferredPublicUrl, splitShare } from "../lib/video.ts"
 import { pageInfo } from "../lib/page-preview.ts"
 import { expandShortLink, fetchVideoInfo } from "../lib/video-server.ts"
 import { biliInfo } from "../lib/bili.ts"
@@ -58,4 +58,39 @@ test("unrecognized links use manual entry and redirects stay on supported sites"
   assert.equal(mock.mock.callCount(), 1)
   mock.mock.mockImplementation(async () => Response.redirect("https://www.bilibili.com/bangumi/play/ep123"))
   assert.equal((await expandShortLink(parseSource("https://b23.tv/test"))).kind, "其他")
+})
+
+test("public watch links keep only the content ID and required playback fields", () => {
+  for (const [shared,clean] of [
+    ["https://www.bilibili.com/video/BV1Hh2EzoEXM/?spm_id_from=1&vd_source=secret&p=2", "https://www.bilibili.com/video/BV1Hh2EzoEXM/?p=2"],
+    ["https://youtu.be/jNQXAC9IVRw?si=secret", "https://www.youtube.com/watch?v=jNQXAC9IVRw"],
+    ["https://www.douyin.com/video/1234?sec_user_id=secret", "https://www.douyin.com/video/1234"],
+    ["https://www.xiaohongshu.com/explore/abc123?xsec_token=secret", "https://www.xiaohongshu.com/explore/abc123"],
+    ["https://v.qq.com/x/cover/show/ep1.html?share=secret#personal", "https://v.qq.com/x/cover/show/ep1.html"],
+    ["https://www.iqiyi.com/v_1yzsojq1cg8.html?utm_source=secret", "https://www.iqiyi.com/v_1yzsojq1cg8.html"],
+    ["https://v.youku.com/v_show/id_XMzcxNTk3NTc2.html?share_token=secret", "https://v.youku.com/v_show/id_XMzcxNTk3NTc2.html"],
+    ["https://w.mgtv.com/h/822501/24776205.html?lang=zh-cn", "https://w.mgtv.com/h/822501/24776205.html"],
+    ["https://www.bilibili.com/bangumi/play/ss1733?from=secret", "https://www.bilibili.com/bangumi/play/ss1733"],
+    ["https://www.netflix.com/title/80057281?trackId=secret", "https://www.netflix.com/title/80057281"],
+  ]) {
+    const source = parseSource(shared)
+    assert.equal(source.publicUrl, clean)
+    assert.equal(source.url, shared)
+  }
+})
+
+test("unresolved short links, personal pages and unknown URLs are not published", () => {
+  for (const url of ["https://b23.tv/short", "https://v.douyin.com/short", "https://t.cn/abc",
+    "https://example.org/private/abc?ticket=secret", "https://www.douyin.com/user/user-id",
+    "https://v.qq.com/login?token=secret", "https://www.youtube.com/playlist?list=secret"]) {
+    assert.equal(parseSource(url).publicUrl, "", url)
+  }
+})
+
+test("a streaming link takes priority over a film listing on the public board", () => {
+  const listing = "https://movie.douban.com/subject/123/"
+  const stream = "https://v.qq.com/x/cover/show/ep1.html"
+  assert.equal(preferredPublicUrl([listing, stream]), stream)
+  assert.equal(preferredPublicUrl([listing]), listing)
+  assert.equal(preferredPublicUrl([]), "")
 })
