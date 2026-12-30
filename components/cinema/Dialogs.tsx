@@ -1,8 +1,7 @@
 import { useLocale, countOf } from "./locale"
 import { searchable } from "./locale"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type MouseEvent } from "react"
 import {
-  ArrowLeft,
   Bookmark,
   Download,
   Check,
@@ -26,11 +25,12 @@ import {
 } from "lucide-react"
 import { normalize, recommendedEntries } from "@/lib/shows"
 import { isInfoPage, parseSource, splitShare } from "@/lib/video"
-import { Poster, Toast } from "./Artwork"
+import { BackArrow, Poster, Toast } from "./Artwork"
 import { errorText, useCinema, type Modal } from "./store"
 import { Recommend } from "./Recommend"
 import { Sharing } from "./Sharing"
 import { GroupInfo } from "./GroupInfo"
+import { AutoWatchSwitch } from "./WatchHistory"
 
 type Kind<T extends Modal["type"]> = Extract<Modal, { type: T }>
 
@@ -243,7 +243,7 @@ function Rules() {
       <section>
         <h3>{t("放映厅的私域节目单", "Your private feed")}</h3>
         <p>
-          {t("首页默认打开「私域」，合并群友推荐，去重、跳过已看，并优先展示多个群都推荐的节目。切到「广场」可看全站推荐。「节目管理」里能修改推荐、整理想看和看过的记录。", "Home opens in Private. We combine your groups’ picks, remove duplicates and skip anything you’ve watched. Picks shared by more groups come first. Switch to Public to explore everyone’s picks. Manage your recommendations, watchlist and viewing history in My library.")}
+          {t("首页默认打开「私域」，合并群友推荐，去重并跳过已看。默认按推荐人数排序，人数相同时，更多群组推荐的节目排在前面。切到「广场」可看全站推荐。两边都能按分类和时长挑选节目。", "Home opens in Private. We combine your groups’ picks, remove duplicates and skip what you’ve watched. Picks with more votes come first. More groups break a tie. Switch to Public to explore everyone’s picks. Both feeds let you choose a category and runtime.")}
         </p>
       </section>
       <p className="help">
@@ -402,7 +402,7 @@ function GroupForm({ create, initial = "" }: { create: boolean; initial?: string
 
 function Details({ value }: { value: Kind<"detail"> }) {
   const { t, en, label, showInfo } = useLocale()
-  const { all, data, library, mark, recommend, lottery, view, busy, open } = useCinema()
+  const { all, data, library, mark, recommend, lottery, view, busy, open, watchOpened } = useCinema()
   const { show, pool, group } = value
   const entry = all.get(show.id) || show
   const record = library.get(show.id)
@@ -413,7 +413,34 @@ function Details({ value }: { value: Kind<"detail"> }) {
     (s) => s.id === show.id && (group ? s.club === group : personal),
   )
   const notes = Array.from(new Map(shares.map((s) => [s.name, s])).values())
-  const enabled = pool && pool.filter((s) => !library.get(s.id)?.watched && s.id !== entry.id).length > 0
+  const [rolling, setRolling] = useState(false)
+  const enabled = pool?.some(s => !library.get(s.id)?.watched && s.id !== entry.id)
+  function drawAgain(button: HTMLButtonElement) {
+    if (!pool || !enabled || rolling) return
+    const card = button.closest("dialog")!
+    const next = () => {
+      if (!button.isConnected || !card.open) return
+      card.scrollTop = 0
+      lottery(pool, show.id, group)
+    }
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return next()
+    setRolling(true)
+    const duration = 420
+    card.querySelectorAll(".draw-win svg, .draw-again svg").forEach(die => {
+      die.animate([
+        { transform: "rotate(0deg)" },
+        { transform: "rotate(165deg) scale(1.26)" },
+        { transform: "rotate(360deg)" },
+      ], { duration, easing: "cubic-bezier(.32,0,.2,1)" })
+    })
+    card.animate([
+      { transform: "none" },
+      { transform: "translateX(-5px) rotate(-1.25deg)", offset: .22 },
+      { transform: "translateX(5px) rotate(1deg)", offset: .48 },
+      { transform: "translateX(-2px) rotate(-.5deg)", offset: .72 },
+      { transform: "none" },
+    ], { duration, easing: "ease-in-out" }).onfinish = next
+  }
   const groupList = [...new Set(shares.map((s) => s.club))].map(
     (id) => data.clubs.find((c) => c.id === id)?.name,
   )
@@ -422,6 +449,11 @@ function Details({ value }: { value: Kind<"detail"> }) {
   const watch = shares.find(s => s.url)?.url || (personal && pick?.url) || entry.publicUrl
   const provider = (watch && parseSource(watch)?.platform) || entry.platform
   const infoOnly = isInfoPage(provider)
+  function onWatchClick(event: MouseEvent<HTMLAnchorElement>) {
+    if (event.button !== 0 && event.button !== 1) return
+    const platform = parseSource(event.currentTarget.href)?.platform || entry.platform
+    if (!isInfoPage(platform)) watchOpened(entry)
+  }
   const query = encodeURIComponent([entry.title, video ? entry.creator : entry.year || "", en ? "watch" : "观看"].filter(Boolean).join(" "))
   const searchUrl = "https://www.bing.com/search?q=" + query
   const votes = group && notes.length
@@ -434,7 +466,7 @@ function Details({ value }: { value: Kind<"detail"> }) {
           className="back-link return-search"
           onClick={() => open({ type: "search", ...value.search })}
         >
-          <ArrowLeft size={17} />
+          <BackArrow />
           {t("返回搜索结果", "Back to results")}
         </button>
       )}
@@ -461,7 +493,8 @@ function Details({ value }: { value: Kind<"detail"> }) {
         </div>
       </div>
       {watch && (
-        <a href={watch} className={"btn " + (infoOnly ? "vanilla" : "watch-link")} target="_blank" rel="noopener noreferrer">
+        <a href={watch} className={"btn " + (infoOnly ? "vanilla" : "watch-link")} target="_blank" rel="noopener noreferrer"
+          onClick={onWatchClick} onAuxClick={onWatchClick}>
           {infoOnly ? <Link2 size={17} /> : <Play size={17} fill="currentColor" />}
           {infoOnly
             ? en ? "View on " + label(provider) : "在" + provider + "查看详情"
@@ -471,6 +504,7 @@ function Details({ value }: { value: Kind<"detail"> }) {
           <ExternalLink size={15} />
         </a>
       )}
+      {data.user && watch && !infoOnly && <AutoWatchSwitch />}
       {(!watch || infoOnly) && (
         <a href={searchUrl} className="btn watch-link" target="_blank" rel="noopener noreferrer"
           title={t("在必应搜索观看方式", "Search Bing for where to watch")}>
@@ -528,7 +562,7 @@ function Details({ value }: { value: Kind<"detail"> }) {
               <strong>{s.name}</strong>
               <p>{s.note || t("推荐了这个节目", "Recommended this pick")}</p>
               {s.url && s.url !== watch && (
-                <a href={s.url} rel="noopener noreferrer" target="_blank">
+                <a href={s.url} rel="noopener noreferrer" target="_blank" onClick={onWatchClick} onAuxClick={onWatchClick}>
                   <Link2 size={14} />
                   {t("观看链接", "Watch link")}
                 </a>
@@ -542,7 +576,7 @@ function Details({ value }: { value: Kind<"detail"> }) {
           <h3>{t("我的推荐", "My recommendation")}</h3>
           <p>{pick.note}</p>
           {pick.url && pick.url !== watch && (
-            <a href={pick.url} rel="noopener noreferrer" target="_blank">
+            <a href={pick.url} rel="noopener noreferrer" target="_blank" onClick={onWatchClick} onAuxClick={onWatchClick}>
               <Link2 size={14} />
               {t("观看链接", "Watch link")}
             </a>
@@ -550,7 +584,8 @@ function Details({ value }: { value: Kind<"detail"> }) {
         </div>
       )}
       {pool && (
-        <button className="btn soft" disabled={!enabled} onClick={() => lottery(pool, show.id, group)}>
+        <button className="btn soft draw-again" disabled={!enabled || rolling} aria-busy={rolling}
+          onClick={event => drawAgain(event.currentTarget)}>
           <Dice5 size={17} />
           {enabled ? t("再抽一个", "Pick again") : t("没有其他未看的节目了", "No more unwatched picks")}
         </button>

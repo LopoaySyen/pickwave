@@ -1,6 +1,8 @@
 import { useLocale } from "./locale"
 import { useEffect, useRef, useState, type FormEvent } from "react"
-import { Film, Globe2, ImagePlus, Link2, LoaderCircle, Play, Sparkles, Trash2, X } from "lucide-react"
+import { Camera, Clapperboard, Ellipsis, Film, Globe2, ImagePlus, Layers, Link2, LoaderCircle, Mic, Play, Sparkles, Trash2, Tv, X } from "lucide-react"
+import { FilterMenu } from "./FilterMenu"
+import { PlatformMark } from "./PlatformBadge"
 import { completeBiliPreview } from "@/lib/bili-browser"
 import { byId, KINDS, normalize, recommendedEntries, tidy, type Entry, type Kind } from "@/lib/shows"
 import {
@@ -35,6 +37,8 @@ async function posterData(file: File) {
     value = canvas.toDataURL("image/jpeg", 0.68)
   return value
 }
+
+const screenIcons = { 电影: Film, 剧集: Tv, 动画: Sparkles, 综艺: Mic, 纪录片: Camera, 其他: Ellipsis }
 
 export function Recommend({ value }: { value: Draft }) {
   const { t, en, label, feedback, showInfo } = useLocale()
@@ -80,9 +84,7 @@ export function Recommend({ value }: { value: Draft }) {
   const [note, setNote] = useState(pick?.note || "")
   const [publishNote, setPublishNote] = useState(pick ? !!pick.publishNote : true)
   const [url, setUrl] = useState(pick?.url || initial?.publicUrl || initialLink)
-  const [watched, setWatched] = useState(
-    selected && library.has(selected.id) ? !!library.get(selected.id)?.watched : true,
-  )
+  const [watched, setWatched] = useState(pick ? !!library.get(pick.id)?.watched : true)
   const [pending, setPending] = useState<{ text: string; now?: boolean } | null>(
     initialLink ? { text: initialLink, now: true } : null,
   )
@@ -110,9 +112,9 @@ export function Recommend({ value }: { value: Draft }) {
     if (previous || !item || (selected && pick)) {
       setNote(previous?.note || "")
       setPublishNote(previous ? !!previous.publishNote : true)
+      setWatched(previous ? !!library.get(previous.id)?.watched : true)
     }
     setUrl(previous?.url || link || item?.publicUrl || "")
-    setWatched(item && library.has(item.id) ? !!library.get(item.id)?.watched : true)
     setPending(null)
     setNotice("")
     setError("")
@@ -391,42 +393,35 @@ export function Recommend({ value }: { value: Draft }) {
               )}
             </div>
             <div className="rec-category">
-              <label className="field">
-                {t("分类", "Category")}
-                <select
-                  value={category}
-                  onChange={(e) => {
-                    manualKind.current = true
-                    setKind(e.target.value === "影视" ? "电影" : e.target.value as Kind | "")
-                  }}
-                >
-                  <option value="">{t("通用", "General")}</option>
-                  <option value="自媒体">{t("自媒体", "Creator video")}</option>
-                  <option value="影视">{t("影视", "Film & TV")}</option>
-                </select>
-              </label>
+              <FilterMenu field label={t("分类", "Category")} value={category}
+                choices={[
+                  { value: "", label: t("通用", "General"), icon: <Layers size={17} /> },
+                  { value: "自媒体", label: t("自媒体", "Creator video"), icon: <Play size={17} /> },
+                  { value: "影视", label: t("影视", "Film & TV"), icon: <Clapperboard size={17} /> },
+                ]}
+                onChange={next => {
+                  manualKind.current = true
+                  setKind(next === "影视" ? "电影" : next as Kind | "")
+                }}
+              />
               {video && (
-                <label className="field">
-                  {t("平台", "Platform")}
-                  <select
-                    value={platform}
-                    disabled={!!extracted && extracted.platform !== "其他平台"}
-                    onChange={(e) => setPlatform(e.target.value as Platform)}
-                  >
-                    {PLATFORMS.map(p => <option key={p} value={p}>{label(p)}</option>)}
-                  </select>
-                </label>
+                <FilterMenu field label={t("平台", "Platform")} value={platform}
+                  disabled={!!extracted && extracted.platform !== "其他平台"}
+                  choices={PLATFORMS.map(p => ({ value: p, label: label(p), icon: <PlatformMark platform={p} size={17} /> }))}
+                  onChange={next => setPlatform(next as Platform)}
+                />
               )}
               {category === "影视" && (
-                <label className="field">
-                  {t("类型", "Type")}
-                  <select value={kind} onChange={(e) => {
+                <FilterMenu field label={t("类型", "Type")} value={kind}
+                  choices={KINDS.filter(k => k !== "自媒体").map(k => {
+                    const Icon = screenIcons[k]
+                    return { value: k, label: label(k), icon: <Icon size={17} /> }
+                  })}
+                  onChange={next => {
                     manualKind.current = true
-                    setKind(e.target.value as Kind)
-                  }}>
-                    {KINDS.filter(k => k !== "自媒体").map(k => <option key={k} value={k}>{label(k)}</option>)}
-                  </select>
-                </label>
+                    setKind(next as Kind)
+                  }}
+                />
               )}
               {category === "影视" && (
                 <label className="field rec-year">

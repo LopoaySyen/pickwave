@@ -31,13 +31,16 @@
 .role-tag {display:inline-flex; align-items:center; gap:4px; flex:none; border-radius:7px; padding:4px 7px; font-weight:600; color:#787267; font-size:.8rem}
 .role-tag.owner {color:#724800; background:#fff0b9}
 .role-tag.admin {color:#246258; background:#dff4ec}
-.member-more {padding:8px; font-size:.88rem; gap:2px; border-radius:12px}
-.member-more:hover, .member-more[aria-expanded=true] {background:var(--faint)}
+.member-more {padding:6px 10px; font-size:.86rem; gap:4px; border-radius:18px; border:var(--control-edge); background:var(--paper)}
+.member-more:hover {background:var(--control-hover)}
+.member-more[aria-expanded=true] {background:var(--gold)}
+.member-more svg {transition:transform .2s}
 .member-more[aria-expanded=true] svg {transform:rotate(180deg)}
 .member-actions {display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; padding-bottom:12px}
-.member-actions button {font-size:.89rem; font-weight:650; padding:8px 12px; border-radius:20px; background:var(--faint)}
-.member-actions .danger-text {background:#fff0ec}
-.member-actions button:hover {box-shadow:inset 0 0 0 1px currentColor}
+.member-actions button {font-size:.89rem; font-weight:600; padding:7px 12px; border-radius:20px; border:1px solid #8e8573; background:var(--paper)}
+.member-actions .danger-text {background:#fff0ec;border-color:#dc826e}
+.member-actions button:hover {border-color:currentColor}
+.member-actions button:not(.danger-text):hover {background:var(--control-hover)}
 .member-actions .accept {background:var(--gold)}
 .member-confirm {margin-bottom:12px; padding:14px; background:var(--faint); border-radius:14px}
 .member-confirm p {font-size:.925rem; color:var(--ink)}

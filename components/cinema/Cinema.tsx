@@ -1,14 +1,15 @@
 "use client"
 
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react"
-import { ArrowLeft, Clapperboard, CodeXml, Languages, ListChecks, Search, UsersRound } from "lucide-react"
+import { Clapperboard, CodeXml, Languages, ListChecks, Search, UsersRound } from "lucide-react"
 import { Locale, locales, localizedEntries } from "./locale"
-import { type Board, type Entry } from "@/lib/shows"
+import type { Board } from "@/lib/shows"
 import { Context, errorText, type CinemaStore, type Modal, type Result, type View } from "./store"
 import { Groups, Home } from "./Pages"
 import { Management } from "./Management"
 import { Dialogs } from "./Dialogs"
-import { Toast } from "./Artwork"
+import { BackArrow, Toast } from "./Artwork"
+import { useWatchHistory } from "./useWatchHistory"
 
 const repository = "https://github.com/LopoaySyen/pickwave"
 
@@ -35,7 +36,7 @@ export default function Cinema({ initial, language }: { initial: Board; language
     const url = new URL(location.href)
     url.searchParams.set("lang", next)
     history.replaceState(history.state, "", url)
-    setStatus("")
+    setStatus({ text: "" })
     setLang(next)
   }
   const navigation = [
@@ -47,7 +48,7 @@ export default function Cinema({ initial, language }: { initial: Board; language
   const [view, setView] = useState<View>({ tab: "home" })
   const home = view.tab === "home" || view.tab === "square"
   const [modal, setModal] = useState<Modal | null>(null)
-  const [status, setStatus] = useState("")
+  const [status, setStatus] = useState<CinemaStore["status"]>({ text: "" })
   const [busy, setBusy] = useState(false)
   const [offline, setOffline] = useState(false)
   const inflight = useRef(false)
@@ -57,15 +58,27 @@ export default function Cinema({ initial, language }: { initial: Board; language
   }, [data.user])
   const sequence = useRef(0)
   const pending = useRef<null | (() => void)>(null)
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  const message = useCallback((text: string) => {
-    clearTimeout(timer.current)
-    setStatus(text)
-    timer.current = setTimeout(() => setStatus(""), 2600)
+  const message = useCallback<CinemaStore["message"]>((text, undo) => {
+    setStatus({ text, undo })
   }, [])
+  useEffect(() => {
+    if (!status.text) return
+    // A video opens in another tab. Give the viewer time to undo after returning.
+    let timer: ReturnType<typeof setTimeout>
+    const resume = () => {
+      clearTimeout(timer)
+      if (!document.hidden) timer = setTimeout(() => message(""), status.undo ? 8000 : 3000)
+    }
+    resume()
+    document.addEventListener("visibilitychange", resume)
+    return () => {
+      clearTimeout(timer)
+      document.removeEventListener("visibilitychange", resume)
+    }
+  }, [status, message])
   const open = useCallback((value: Modal | null) => {
     if (value?.type !== "auth") pending.current = null
-    setStatus("")
+    setStatus(previous => previous.undo && !value ? previous : { text: "" })
     setModal(value)
   }, [])
   const close = useCallback(() => open(null), [open])
@@ -84,7 +97,7 @@ export default function Cinema({ initial, language }: { initial: Board; language
     } catch {
       if (next === sequence.current) setOffline(true)
     }
-  }, [])
+  }, [setData, setOffline])
 
   const update: CinemaStore["update"] = async (action, body = {}) => {
     if (inflight.current) throw new Error(t("上一步还在保存，请稍等。", "Still saving your last change. Please wait."))
@@ -94,6 +107,7 @@ export default function Cinema({ initial, language }: { initial: Board; language
     try {
       const response = await fetch("/api/club", {
         method: "POST",
+        keepalive: action === "watched",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action, ...body }),
       })
@@ -132,7 +146,7 @@ export default function Cinema({ initial, language }: { initial: Board; language
       setView({ tab, group })
       if (!(home && (tab === "home" || tab === "square"))) window.scrollTo({ top: 0 })
     },
-    [close, home],
+    [close, home, setView],
   )
   function back() {
     if (history.state?.tongpinBack) {
@@ -183,7 +197,6 @@ export default function Cinema({ initial, language }: { initial: Board; language
     document.addEventListener("visibilitychange", refresh)
     return () => {
       window.clearInterval(id)
-      clearTimeout(timer.current)
       window.removeEventListener("hashchange", onRoute)
       window.removeEventListener("focus", refresh)
       document.removeEventListener("visibilitychange", refresh)
@@ -204,20 +217,21 @@ export default function Cinema({ initial, language }: { initial: Board; language
   const all = useMemo(() => localizedEntries(data, en), [data, en])
   const library = useMemo(() => new Map(data.library.map((x) => [x.id, x])), [data])
   const club = data.clubs.find((c) => c.id === view.group)
+  const historyActions = useWatchHistory({ data, all, library, message, update })
   const mark: CinemaStore["mark"] = (show, key) => {
     const value = !library.get(show.id)?.[key]
     guard(
       () => {
+        if (key === "watched") {
+          void historyActions.setWatched([show.id], value)
+          return
+        }
         update(key, { id: show.id, value })
           .then(() => {
             message(
-              key === "watched"
-                ? value
-                  ? t("已看过，待看单会自动跳过", "Marked as watched. We’ll skip it in your private feed.")
-                  : t("已取消看过", "Marked as unwatched")
-                : value
-                  ? t("已加入「想看」", "Added to your watchlist")
-                  : t("已从「想看」移除", "Removed from your watchlist"),
+              value
+                ? t("已加入「想看」", "Added to your watchlist")
+                : t("已从「想看」移除", "Removed from your watchlist"),
             )
           })
           .catch((error) => message(feedback(errorText(error))))
@@ -256,6 +270,7 @@ export default function Cinema({ initial, language }: { initial: Board; language
     guard,
     update,
     mark,
+    ...historyActions,
     recommend,
     lottery,
     afterLogin,
@@ -331,7 +346,7 @@ export default function Cinema({ initial, language }: { initial: Board; language
         {club && (
           <div className="crumb">
             <button className="back-link" onClick={back}>
-              <ArrowLeft size={18} strokeWidth={2.4} />
+              <BackArrow />
               {t("返回上一页", "Back")}
             </button>
           </div>
@@ -339,6 +354,15 @@ export default function Cinema({ initial, language }: { initial: Board; language
         {home ? <Home /> : view.tab === "groups" ? <Groups /> : <Management />}
       </main>
       <footer lang={htmlLang} className="wrap site-foot">
+        <div className="foot-trail" aria-hidden="true">
+          <svg viewBox="0 0 1200 34" preserveAspectRatio="none" fill="none">
+            <path d="M2 18C106 0 192 35 328 18S517 8 625 18 776 28 874 17C991 4 980 33 953 31 923 28 946-1 1013 9S1115 30 1198 17"
+              stroke="currentColor" strokeWidth="1.8" strokeDasharray="6 7" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+          </svg>
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <path d="M3 5Q10 9 17 16M15 3Q11 10 5 17" stroke="var(--red)" strokeWidth="3.3" strokeLinecap="round" />
+          </svg>
+        </div>
         <span>
           <img src="/favicon.svg" width="26" height="25" alt="" />
           <span className="footer-brand">{en ? "Pickwave" : <>同频放映室 <small lang="en">Pickwave</small></>}</span>

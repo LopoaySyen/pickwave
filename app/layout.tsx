@@ -5,6 +5,7 @@ import "./sharing.css"
 import "./home.css"
 import "./groups.css"
 import "./english.css"
+import "./cards.css"
 
 export const metadata: Metadata = {
   title: "同频放映室 Pickwave · 今晚看点啥？",

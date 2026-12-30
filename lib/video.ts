@@ -1,7 +1,7 @@
 import type { Kind } from "./shows"
 
 // Only these public hosts can be contacted for a preview, including after redirects.
-const hosts = {
+export const hosts = {
   "B站": "bilibili.com www.bilibili.com m.bilibili.com b23.tv bilibili.tv www.bilibili.tv",
   "抖音": "douyin.com www.douyin.com v.douyin.com m.douyin.com www.iesdouyin.com iesdouyin.com",
   "小红书": "xiaohongshu.com www.xiaohongshu.com xhslink.com www.xhslink.com",
@@ -282,6 +282,14 @@ export function splitShare(input: string) {
       .trim()
   }
   return { source, creator, title: title.slice(0, 200) }
+}
+
+export type Runtime = 0 | 5 | 15 | 30 | 60 | "60+"
+
+export function matchesRuntime(seconds: number | undefined, limit: Runtime) {
+  if (!limit) return true
+  if (!seconds || seconds < 0) return false
+  return limit === "60+" ? seconds >= 3600 : seconds <= limit * 60
 }
 
 export function printDuration(seconds?: number) {

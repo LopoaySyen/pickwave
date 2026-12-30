@@ -1,4 +1,4 @@
-import { applyChange, board, ClubError, cookie, viewer } from "@/lib/club-server"
+import { applyChange, board, ClubError, cookie, viewer, watchIndex } from "@/lib/club-server"
 
 export const dynamic = "force-dynamic"
 
@@ -16,7 +16,10 @@ function failed(error: unknown) {
 
 export async function GET(request: Request) {
   try {
-    return json({ data: await board(await viewer(request)) })
+    const user = await viewer(request)
+    if (new URL(request.url).searchParams.get("view") === "watch")
+      return json({ data: await watchIndex(user) })
+    return json({ data: await board(user) })
   } catch (error) {
     return failed(error)
   }
@@ -26,11 +29,12 @@ export async function POST(request: Request) {
   try {
     if (request.headers.get("content-type")?.split(";")[0] !== "application/json")
       throw new ClubError("请求格式不正确。")
-    const input = await request.json().catch(() => null)
+    const input = await request.json().catch(() => null) as Record<string, unknown> | null
     if (!input || typeof input !== "object") throw new ClubError("请检查填写的信息。")
-    const { user, id, session } = await applyChange(request, input as Record<string, unknown>)
+    const { user, id, session, changed } = await applyChange(request, input)
+    if (input.action === "watched" && input.existingOnly === true) return json({ changed })
     return json(
-      { data: await board(user), id },
+      { data: await board(user), id, changed },
       200,
       session === undefined ? undefined : cookie(request, session),
     )

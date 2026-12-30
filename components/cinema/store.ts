@@ -22,7 +22,8 @@ export type Modal =
   | { type: "export"; title: string; items: Entry[] }
   | { type: "confirm"; title: string; body: string; label: string; action: () => Promise<void> }
 
-export type Result = { data: Board; id?: string }
+export type Result = { data: Board; id?: string; changed?: string[] }
+export type WatchUndo = { ids: string[]; value: boolean; owner: string }
 export type Mark = "saved" | "watched"
 export type CinemaStore = {
   data: Board
@@ -32,13 +33,18 @@ export type CinemaStore = {
   club?: Club
   modal: Modal | null
   busy: boolean
-  status: string
+  status: { text: string; undo?: WatchUndo }
+  autoWatch: boolean
+  setAutoWatch: (value: boolean) => void
+  recent: string[]
+  watchOpened: (show: Entry) => void
+  setWatched: (ids: string[], value: boolean, undo?: boolean) => Promise<boolean>
   open: (value: Modal | null) => void
   close: () => void
   go: (tab: Tab, group?: string) => void
   guard: (callback: () => void, reason: string) => void
   afterLogin: () => void
-  message: (text: string) => void
+  message: (text: string, undo?: WatchUndo) => void
   update: (action: string, body?: Record<string, unknown>) => Promise<Result>
   mark: (show: Entry, key: Mark) => void
   recommend: (show?: Entry, title?: string) => void

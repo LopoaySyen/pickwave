@@ -2,15 +2,15 @@
 .sync-field {gap:8px}
 .sync-field legend {margin:0 0 7px}
 .scope-switch {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.scope-switch button {font-size:.92rem; min-height:41px; padding:6px 9px; border-radius:12px; color:#625f56; background:white; border:1.4px solid #dedbd1;gap:7px}
-.scope-switch button[aria-pressed="true"] {border-color:#d5a527; background:#ffecaf; color:var(--ink);font-weight:700}
-.scope-switch button:hover,.sync-field .choose-clubs button:hover {border-color:#c19622}
+.scope-switch button {font-size:.92rem; min-height:41px; padding:6px 9px; border-radius:12px; color:#4e493f; background:var(--paper); border:1.4px solid #978e7f;gap:7px}
+.scope-switch button[aria-pressed="true"] {border-color:var(--ink); background:var(--gold); color:var(--ink);font-weight:700}
+.scope-switch button[aria-pressed=false]:hover,.sync-field .choose-clubs button[aria-pressed=false]:hover {background:var(--control-hover);border-color:var(--ink)}
 .scope-switch button span {display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:20px;background:#26241f13;font:650 .76rem/1 Arial, sans-serif}
 .scope-switch button[aria-pressed="true"] span {background:#ffffffb0}
 .dialog .scope-tip {line-height:1.55; font-weight:400; font-size:.845rem; color:#716d64}
 .sync-field .choose-clubs {margin-top:3px;max-height:160px; overflow-y:auto; scrollbar-width:thin;padding:3px; margin-inline:-3px}
 .sync-field .choose-clubs button {font-weight:500; border-radius:20px; padding:6px 11px;text-align:left;gap:5px}
-.sync-field .choose-clubs button[aria-pressed="true"] {background:var(--gold); color:var(--ink);border-color:#e2b638;font-weight:650}
+.sync-field .choose-clubs button[aria-pressed="true"] {background:#ffe595; color:var(--ink);border-color:var(--ink);font-weight:650}
 .sync-field .choose-clubs svg,.sync-notice svg,.edit-groups svg {flex-shrink:0}
 .scope-foot {display:flex; justify-content:space-between; gap:9px; align-items:center}
 .scope-foot button.text-button {flex-shrink:0; font-size:.82rem; padding:2px 3px; text-decoration:underline; text-underline-offset:3px}
@@ -26,10 +26,10 @@
 .d-sharing .chosen p {overflow-wrap:anywhere}
 .editable-card {display:flex;flex-direction:column;align-items:stretch;gap:12px}
 .cards.grid .editable-card .card-main {height:auto; flex:1}
-.edit-groups {display:flex; gap:6px; min-height:35px; padding:7px 11px; border:1px solid var(--line); background:var(--faint); color:#5c574c; border-radius:11px; font-size:.84rem; justify-content:flex-start; font-weight:500; white-space:nowrap}
+.edit-groups {display:flex; gap:6px; min-height:35px; padding:7px 11px; border:var(--control-edge); background:var(--paper); color:var(--ink); border-radius:18px; font-size:.84rem; justify-content:flex-start; font-weight:550; white-space:nowrap}
 .edit-groups span {min-width:0;overflow:hidden;text-overflow:ellipsis}
 .edit-groups svg:last-child {margin-left:auto; color:#8b8272}
-.edit-groups:hover {background:#fff0bc; border-color:#ebc553; color:var(--ink)}
+.edit-groups:hover {background:var(--control-hover)}
 .edit-groups:hover svg:last-child {color:var(--ink);transform:rotate(-10deg)}
 .compact.count-1 .edit-groups {align-self:flex-start; min-width:160px; background:var(--paper)}
 @media(min-width:731px){

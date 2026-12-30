@@ -26,7 +26,7 @@
 
 Open **Private** to see your groups’ picks in one place. Three friends in two groups recommended *A slow train to the sea*. You see one card. Open it to read what each friend had to say.
 
-Only got a quarter of an hour? Set the runtime limit to 15 minutes and hit **Surprise me**. Pickwave skips what you’ve watched. Tap the bookmark to save anything else for later.
+Only got a quarter of an hour? Pick a category, set a 15-minute limit and sort by the number of recommendations. Still undecided? Hit **Surprise me**. Tap **Pick again** to roll the die and give the card a little shake before the next pick appears.
 
 <h2 align="center">Send a good find to the right crowd</h2>
 
@@ -50,6 +50,16 @@ Switch to **Public** to browse community picks. Sharing a title with three group
   <a href="https://pickwave.xelope.fun/?lang=en#square"><strong>Browse without signing in ↗</strong></a>
   &nbsp; · &nbsp; <a href="https://pickwave.xelope.fun/?lang=en#groups"><strong>Start a group with friends ↗</strong></a>
 </p>
+
+## Share from a video page
+
+Install the [Pickwave extension for Chrome or Edge](https://github.com/LopoaySyen/pickwave-extension/blob/main/README.en.md). Enter your Pickwave site URL and sign in there with the same browser. Click the cat in your toolbar to add a note, choose groups and share the current video. New picks are marked as watched by default.
+
+<p align="center">
+  <a href="https://github.com/LopoaySyen/pickwave-extension/blob/main/README.en.md"><img src="docs/extension-en.png" width="100%" alt="The extension’s recommendation form and settings for marking videos as watched by time or playback percentage."></a>
+</p>
+
+Turn on **Auto-mark** for the sites you choose. The extension matches playback against existing picks in your browser. Only matched picks update your history. Unmatched links stay on your device.
 
 ## Run locally
 
@@ -80,7 +90,7 @@ Your local database is independent of the live site. To try this with two accoun
 
 The public list and search results start empty. Only titles with active recommendations appear in Public, search results and title suggestions. The default ranking counts distinct people per title. Choose **Unanimous** to see what every contributor has recommended. When the last person withdraws a pick, it disappears from Public and search. Personal watchlists and viewing history stay intact.
 
-Your private feed includes only the groups you select. Titles shared across more groups come first, followed by the number of people who recommended them and how recently they did so.
+Your private feed includes only the groups you select. By default, titles with more individual recommendations come first. Ties go to the title shared across more groups, then to the one recommended most recently.
 
 </details>
 

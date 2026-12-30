@@ -49,6 +49,21 @@ export async function viewer(req: WithHeaders) {
     .first<User>()
 }
 
+// Playback matching happens in the extension. Never request a browsing URL or
+// expose private links, group details, notes or invitation codes in this index.
+export async function watchIndex(user: User | null) {
+  if (!user) return { user: null, shows: [] }
+  const { results } = await database().prepare(
+    `SELECT DISTINCT r.program_id AS id, r.public_url AS publicUrl, COALESCE(l.watched, 0) AS watched
+     FROM recommendations r
+     LEFT JOIN library l ON l.program_id=r.program_id AND l.user_id=?`,
+  ).bind(user.id).all<{ id: string; publicUrl: string; watched: number }>()
+  const shows = results.map(row => ({
+    ...row, publicUrl: row.publicUrl || byId.get(row.id)?.publicUrl || "",
+  })).filter(row => row.publicUrl)
+  return { user: { name: user.name }, shows }
+}
+
 export async function board(user: User | null): Promise<Board> {
   const db = database()
   const id = user?.id ?? ""
@@ -523,7 +538,7 @@ function statusWrite(user: string, id: string, field: "watched" | "saved", value
     .bind(user, id, Number(value), Date.now())
 }
 
-export type Change = { user: User | null; session?: string; id?: string }
+export type Change = { user: User | null; session?: string; id?: string; changed?: string[] }
 export async function applyChange(req: Request, input: Input): Promise<Change> {
   const action = input.action
   if (action === "register" || action === "login") return signIn(input, req)
@@ -533,6 +548,21 @@ export async function applyChange(req: Request, input: Input): Promise<Change> {
   }
   const user = await viewer(req)
   if (!user) throw new ClubError("请先登录。", 401)
+  if (input.account !== undefined && input.account !== user.name)
+    throw new ClubError("登录账号已更改，请重新打开扩展。", 409)
+  if (action === "watched" && input.existingOnly === true) {
+    const id = field(input.id, 64, "请选择节目。")
+    // This path must never call program(), which can import a catalog title.
+    if (input.value !== true) throw new ClubError("无效的观看记录。")
+    const { results } = await database().prepare(
+      `INSERT INTO library (user_id,program_id,changed,watched)
+       SELECT ?1, p.id, ?2, 1 FROM programs p
+       WHERE p.id=?3 AND EXISTS (SELECT 1 FROM recommendations r WHERE r.program_id=p.id)
+       ON CONFLICT(user_id,program_id) DO UPDATE SET watched=1, changed=excluded.changed
+       WHERE library.watched=0 RETURNING program_id AS id`,
+    ).bind(user.id, Date.now(), id).all<{ id: string }>()
+    return { user, changed: results.map(row => row.id) }
+  }
   if (["create", "join", "leave", "rotate", "disband", "settings", "setAdmin", "transfer", "removeMember"].includes(String(action)))
     return { user, id: await editClub(user, input) }
   if (action === "recommend") return { user, id: await recommend(user, input) }
@@ -544,6 +574,22 @@ export async function applyChange(req: Request, input: Input): Promise<Change> {
       .bind(user.id, id)
       .run()
     return { user }
+  }
+  if (action === "watched" && Array.isArray(input.ids) && typeof input.value === "boolean") {
+    const ids = input.ids.map(id => field(id, 64, "节目不存在，请刷新后重试。"))
+    // A single statement only touches this account's watched flag. RETURNING excludes
+    // already watched items, so undo cannot clear an earlier viewing.
+    const query = input.value
+      ? `INSERT INTO library(user_id, program_id, changed, watched)
+         SELECT ?1, id, ?2, 1 FROM programs WHERE id IN (SELECT value FROM json_each(?3))
+         ON CONFLICT(user_id, program_id) DO UPDATE SET watched=1, changed=excluded.changed
+         WHERE library.watched=0 RETURNING program_id AS id`
+      : `UPDATE library SET watched=0, changed=?2
+         WHERE user_id=?1 AND watched=1 AND program_id IN (SELECT value FROM json_each(?3))
+         RETURNING program_id AS id`
+    const { results } = await database().prepare(query)
+      .bind(user.id, Date.now(), JSON.stringify(ids)).all<{ id: string }>()
+    return { user, changed: results.map(row => row.id) }
   }
   if ((action === "watched" || action === "saved") && typeof input.value === "boolean") {
     const id = await program(input)

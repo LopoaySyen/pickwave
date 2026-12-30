@@ -220,6 +220,16 @@ export function recommendedEntries(all: Map<string, Entry>) {
   return [...all.values()].filter(entry => entry.votes > 0)
 }
 
+// Rank only visible picks. Newest-first changes their display order, not the badges.
+export function rankPicks(visible: (Entry & { groupCount?: number })[], newestFirst = false) {
+  const items = [...visible].sort((a, b) =>
+    b.votes - a.votes || (b.groupCount ?? 0) - (a.groupCount ?? 0) || b.recent - a.recent,
+  )
+  const top = items.slice(0, 3)
+  if (newestFirst) items.sort((a, b) => b.recent - a.recent)
+  return { items, top }
+}
+
 export function forClubs(shares: Share[], all: Map<string, Entry>, clubs: Set<string>) {
   const programs = new Map<string, { voters: Set<string>; groups: Set<string>; recent: number }>()
   for (const share of shares) {

@@ -1,7 +1,16 @@
 import { useLocale } from "./locale"
-import { X, Clapperboard, Film, Play } from "lucide-react"
+import { X, Clapperboard, Film, Play, Undo2 } from "lucide-react"
 import { useCinema } from "./store"
 import type { Entry } from "@/lib/shows"
+
+export function BackArrow() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="var(--gold)"
+      stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" strokeLinecap="round">
+      <path d="M10.4 3.8 2 11.5l8.1 7.3.2-4.3c5.2-.6 8.3.6 11.4 5.1-.4-7.9-4.1-11.7-11.5-11.3Z" />
+    </svg>
+  )
+}
 
 export function Poster({ show, priority = false }: { show: Entry; priority?: boolean }) {
   const { t, label } = useLocale()
@@ -29,6 +38,18 @@ export function Poster({ show, priority = false }: { show: Entry; priority?: boo
       </span>
       <div className="perfs" />
     </div>
+  )
+}
+
+export function PickHeart() {
+  return (
+    <svg width="14" height="15" viewBox="0 0 20 20" aria-hidden="true" strokeLinecap="round" strokeLinejoin="round">
+      <path
+        d="M9.25 6.1C6.3 2.4 1.55 4.05 1.7 8.3C1.85 12.5 7.75 15.35 11.2 17.1Q11.85 17.45 12.35 16.9C15.2 13.8 19.9 8.35 17.6 4.7C15.55 1.4 11.15 2.1 9.25 6.1Z"
+        fill="#ffad98" stroke="var(--ink)" strokeWidth="1.7"
+      />
+      <path d="M4.35 8.45Q4.25 7.05 5.65 6.75" fill="none" stroke="var(--paper)" strokeWidth="1.55" />
+    </svg>
   )
 }
 
@@ -165,10 +186,15 @@ export function Empty({
 
 export function Toast() {
   const { t } = useLocale()
-  const { status, message } = useCinema()
-  return status ? (
+  const { status: { text, undo }, message, data, busy, setWatched } = useCinema()
+  return text && (!undo || undo.owner === data.user?.name) ? (
     <div className="toast" role="status">
-      {status}
+      {text}
+      {undo && (
+        <button className="undo-watch" disabled={busy} onClick={() => setWatched(undo.ids, undo.value, true)}>
+          <Undo2 size={16} />{t("撤销", "Undo")}
+        </button>
+      )}
       <button aria-label={t("关闭提示", "Dismiss")} onClick={() => message("")}>
         <X size={14} />
       </button>
