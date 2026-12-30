@@ -1,6 +1,8 @@
-# 同频放映室 · WeFun
+# 同频放映室 · Pickwave
 
-[在线使用](https://wefun.xelope.fun/) · [GitHub 源码](https://github.com/LopoaySyen/wefun) · [MITNC-1.1](LICENSE)
+**群友精选，同频相遇。**
+
+[在线使用](https://pickwave.xelope.fun/) · [GitHub 源码](https://github.com/LopoaySyen/pickwave) · [MITNC-1.1](LICENSE)
 
 把 B 站视频、短片、电影和剧集放进同一份节目单。朋友分别推荐，群里自动汇总，首页「放映厅」默认打开「私域」，会合并不同群的推荐并跳过你已经看过的内容。
 

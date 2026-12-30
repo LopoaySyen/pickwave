@@ -1,5 +1,5 @@
 {
-  "name": "tongpin-cinema",
+  "name": "pickwave",
   "version": "1.0.0",
   "private": true,
   "engines": {
@@ -45,7 +45,7 @@
   "license": "SEE LICENSE IN LICENSE",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/LopoaySyen/wefun.git"
+    "url": "git+https://github.com/LopoaySyen/pickwave.git"
   },
-  "homepage": "https://wefun.xelope.fun/"
+  "homepage": "https://pickwave.xelope.fun/"
 }

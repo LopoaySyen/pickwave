@@ -9,7 +9,7 @@ import { Management } from "./Management"
 import { Dialogs } from "./Dialogs"
 import { Toast } from "./Artwork"
 
-const repository = "https://github.com/LopoaySyen/wefun"
+const repository = "https://github.com/LopoaySyen/pickwave"
 
 function getView(): View {
   const [page, group] = location.hash.slice(1).split("/")
@@ -316,7 +316,7 @@ export default function Cinema({ initial }: { initial: Board }) {
       <footer className="wrap site-foot">
         <span>
           <img src="/favicon.svg" width="26" height="25" alt="" />
-          同频放映室
+          <span className="footer-brand">同频放映室 <small lang="en">Pickwave</small></span>
         </span>
         <nav className="source-links" aria-label="源码与许可">
           <a href={repository} target="_blank" rel="noopener noreferrer">
