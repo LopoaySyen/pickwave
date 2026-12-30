@@ -6,6 +6,7 @@
 | --- | --- |
 | Cinema illustration · 沙发观影插画 | [cinema.webp](public/cinema.webp) · Generated with ImageGen / 由 ImageGen 生成 |
 | Cat logo and drawings · 黑猫标志和手绘图形 | [favicon.svg](public/favicon.svg) · [Artwork.tsx](components/cinema/Artwork.tsx) · [README banner](docs/pickwave.svg) |
+| Product previews · 产品展示图 | [中文](docs/feed-zh.jpg) · [English](docs/feed-en.jpg) · Pickwave UI with fictional examples and original cover illustrations / 使用虚构示例和原创封面插画的 Pickwave 界面 |
 | Chinese display type · 中文标题字 | [Noto Sans SC](https://fonts.google.com/noto/specimen/Noto+Sans+SC) · [Subset / 字体子集](public/black.ttf) · [SIL OFL 1.1](public/NotoSansSC-OFL.txt) |
 | Interface icons · 界面图标 | [Lucide and license / Lucide 及其许可](https://lucide.dev/license) |
 

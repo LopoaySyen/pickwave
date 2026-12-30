@@ -14,19 +14,42 @@
   &nbsp; · &nbsp; <a href="LICENSE">MITNC-1.1</a>
 </p>
 
-> **“Let’s save this one for movie night.”**<br>
-> By Friday, the link is buried in the group chat. Pickwave keeps your friends’ favorite creator videos, short films, documentaries and movies in one place for the next time you get together.
+> **“I should’ve saved that one for movie night!”**<br>
+> You’ve seen it. Your friends probably haven’t. Pool those little regrets and you’ve got a watchlist <del>for people with equally questionable taste</del>.
 
-## What’s on tonight?
+<p align="center">
+  <a href="https://pickwave.xelope.fun/?lang=en"><img src="docs/feed-en.jpg" width="100%" alt="The private feed combines three groups. A slow train to the sea appears once even though two groups recommended it. Watched titles are skipped."></a>
+  <br><sub>Home · Private　／　All previews use sample data</sub>
+</p>
 
-**Home opens on your private feed.** If two groups recommend the same short film, you’ll see it once. Mark it as watched and it drops out of your queue. Short on time? Set a runtime limit and tap **Surprise me**.
+<h2 align="center">Three group chats. What’s on tonight?</h2>
 
-| To… | Start here |
-| --- | --- |
-| Get friends together | In **My groups**, create a group and share its eight-character invite code or link. Got a code? Choose **Join with code**. |
-| Share a find | Tap **Recommend**. Paste a link, a share message or a Bilibili BV ID, or enter the details yourself. **All groups** includes groups you join later. |
-| Pick who gets it | Choose **Selected** when sharing. Go to **My library → My picks** to change groups or remove a pick later. |
-| See what’s popular | Switch to **Public** to browse without signing in. Each person gets one vote per title, even when they share it with several groups. |
+Open **Private** to see your groups’ picks in one place. Three friends in two groups recommended *A slow train to the sea*. You see one card. Open it to read what each friend had to say.
+
+Only got a quarter of an hour? Set the runtime limit to 15 minutes and hit **Surprise me**. Pickwave skips what you’ve watched. Tap the bookmark to save anything else for later.
+
+<h2 align="center">Send a good find to the right crowd</h2>
+
+Create a group in [My groups](https://pickwave.xelope.fun/?lang=en#groups) and invite friends with an eight-character code or a link. Tap **Recommend** and paste a video link, a share message or a Bilibili BV ID. You can also type in the title of a short film, movie or documentary.
+
+<p align="center">
+  <img src="docs/pair-en.jpg" width="100%" alt="Choose which groups get a pick. My library lets you edit recommendations, save titles and track what you’ve watched.">
+</p>
+
+Found a noodle video at 2 AM? Send it just to *Late bites*. If you change your mind, go to [My library → My picks](https://pickwave.xelope.fun/?lang=en#mine) and tap the group name to pick a different audience.
+
+<h2 align="center">What’s everyone else watching?</h2>
+
+Switch to **Public** to browse community picks. Sharing a title with three groups still counts as one vote. You can read the notes people choose to make public, while their usernames and group names stay private.
+
+<p align="center">
+  <a href="https://pickwave.xelope.fun/?lang=en#square"><img src="docs/public-en.jpg" width="100%" alt="Community picks ranked by the number of people who recommended each title, with anonymous notes on the top three."></a>
+</p>
+
+<p align="center">
+  <a href="https://pickwave.xelope.fun/?lang=en#square"><strong>Browse without signing in ↗</strong></a>
+  &nbsp; · &nbsp; <a href="https://pickwave.xelope.fun/?lang=en#groups"><strong>Start a group with friends ↗</strong></a>
+</p>
 
 ## Run locally
 
