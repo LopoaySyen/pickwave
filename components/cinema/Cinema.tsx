@@ -228,7 +228,7 @@ export default function Cinema({ initial, language }: { initial: Board; language
   const recommend: CinemaStore["recommend"] = (show, title) =>
     guard(
       () => open({ type: "recommend", show, title, group: club?.id }),
-      t("登录后就能推荐节目，和朋友一起攒节目单。", "Sign in to share a pick with friends."),
+      t("登录后就能推荐内容，和朋友一起攒节目单。", "Sign in to share a pick with friends."),
     )
   const lottery: CinemaStore["lottery"] = (items, previous, group) => {
     const available = items.filter((x) => !library.get(x.id)?.watched)
@@ -298,7 +298,7 @@ export default function Cinema({ initial, language }: { initial: Board; language
               aria-label={t("搜索节目", "Search picks")}
             >
               <Search size={18} />
-              <span>{t("搜节目、UP 主", "Titles, creators")}</span>
+              <span>{t("搜标题、创作者", "Titles, creators")}</span>
               <kbd>Ctrl K</kbd>
             </button>
             <button className="language-button" type="button" onClick={switchLanguage}

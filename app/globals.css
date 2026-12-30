@@ -244,7 +244,7 @@ kbd {margin-left:auto; font: inherit; font-size:.75rem; border:1px solid #e1dfd7
 .dialog p {line-height:1.7; color:#67635b; font-size:.96rem; overflow-wrap:anywhere}
 .dialog .help {font-size:.875rem; color:#736f65}
 .field {display:flex; flex-direction:column; gap:8px; font-size:.9375rem; font-weight:650; min-width:0; border:0}
-.field input:not([hidden]), .field select, .field textarea, .inline-field input, .upload {min-height:45px; background:#fff; padding:10px 13px; font-weight:400; font-size:1rem; width:100%; border:1.4px solid #dad7cc; border-radius:12px; outline:none; transition:border .15s, box-shadow .15s; min-width:0}
+.field input:not([hidden]), .field select, .field textarea, .inline-field input {min-height:45px; background:#fff; padding:10px 13px; font-weight:400; font-size:1rem; width:100%; border:1.4px solid #dad7cc; border-radius:12px; outline:none; transition:border .15s, box-shadow .15s; min-width:0}
 .field input:focus, .field textarea:focus,.field select:focus, .inline-field input:focus {border-color:var(--ink); box-shadow:0 0 0 3px #ffdf826b}
 input::placeholder,textarea::placeholder {font-size:.9375rem; color:#99958d; font-weight:400}
 .field select {cursor:pointer; appearance:none; background:#fff url("data:image/svg+xml,%3Csvg width='15' height='15' viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='m3 6 5 5 5-5' fill='none' stroke='%23211f1c' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 12px center no-repeat; padding-right:32px}
@@ -296,10 +296,6 @@ input::placeholder,textarea::placeholder {font-size:.9375rem; color:#99958d; fon
 .suggestions b {overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:550}
 .suggestions button:hover {background:#ffebad}
 .suggestions small {margin-left:auto; color:var(--muted); white-space:nowrap; font-size:.8125rem}
-.more-fields {display:grid;grid-template-columns:1fr 1fr .83fr; gap:12px}
-.upload {border-style:dashed; color:var(--muted); display:flex; justify-content:center; gap:6px; font-size:.875rem; height:45px; align-items:center; padding:4px 6px}
-.upload img {height:34px; width:24px; border-radius:4px; object-fit:cover}
-.upload:hover {border-color:var(--ink)}
 .checkbox {display:flex; align-items:center; gap:7px; cursor:pointer; font-size:.9375rem}
 .checkbox input {margin:0; accent-color:var(--ink); width:17px; height:17px; cursor:pointer}
 .privacy {display:flex; align-items:flex-start; gap:6px}
@@ -492,10 +488,6 @@ input::placeholder,textarea::placeholder {font-size:.9375rem; color:#99958d; fon
   .detail .synopsis {font-size:.875rem; line-height:1.6; margin-top:8px}
   .detail .caption {margin:5px 0}
   .detail-buttons svg {width:16px;height:16px}
-  .more-fields {gap:9px; grid-template-columns:1.1fr 1fr .9fr}
-  .more-fields input:not([hidden]),.more-fields select {padding-left:8px}
-  .more-fields select {padding-right:24px; background-position:right 7px center}
-  .more-fields .upload {gap:4px}
   .shelf-tabs {gap:16px}
   .shelf-tabs button {font-size:.9rem}
   .empty-actions .actions {gap:9px}
@@ -551,7 +543,6 @@ input::placeholder,textarea::placeholder {font-size:.9375rem; color:#99958d; fon
   .hero-text p {font-size:.85rem}
   .cards.grid {column-gap:12px}
   .sort>svg:first-child {display:none}
-  .more-fields .upload {font-size:.8125rem}
   .empty {padding-inline:12px}
   .group-header .btn,.empty .btn {font-size:.875rem; padding-inline:11px}
   .sheet {padding:24px 16px}

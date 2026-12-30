@@ -134,7 +134,7 @@ export function FirstPick({ group = false, children }: { group?: boolean; childr
       </svg>
       {children ?? (
         <>
-          <h3>{group ? t("群里还没有推荐", "No picks in this group yet") : t("还没有人推荐节目", "Be the first to share a pick")}</h3>
+          <h3>{group ? t("群里还没有推荐", "No picks in this group yet") : t("还没人分享内容", "Be the first to share a pick")}</h3>
           <p>{group ? t("群友分享的节目和推荐语会出现在这里。", "Your group’s recommendations and notes will appear here.") : t("分享最近刷到的有趣内容，看看有多少人和你同频。", "Share something that caught your eye and see who else is into it.")}</p>
         </>
       )}

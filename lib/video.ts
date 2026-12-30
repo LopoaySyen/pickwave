@@ -1,15 +1,79 @@
-export const PLATFORMS = [
-  "B站",
-  "抖音",
-  "小红书",
-  "YouTube",
-  "快手",
-  "视频号",
-  "微博",
-  "西瓜视频",
-  "其他平台",
-] as const
-export type Platform = (typeof PLATFORMS)[number]
+import type { Kind } from "./shows"
+
+// Only these public hosts can be contacted for a preview, including after redirects.
+const hosts = {
+  "B站": "bilibili.com www.bilibili.com m.bilibili.com b23.tv bilibili.tv www.bilibili.tv",
+  "抖音": "douyin.com www.douyin.com v.douyin.com m.douyin.com www.iesdouyin.com iesdouyin.com",
+  "小红书": "xiaohongshu.com www.xiaohongshu.com xhslink.com www.xhslink.com",
+  "快手": "www.kuaishou.com kuaishou.com v.kuaishou.com m.kuaishou.com www.gifshow.com gifshow.com",
+  "视频号": "channels.weixin.qq.com weixin.qq.com",
+  "微博": "weibo.com www.weibo.com m.weibo.cn weibo.cn video.weibo.com t.cn",
+  "西瓜视频": "ixigua.com www.ixigua.com m.ixigua.com v.ixigua.com",
+  "今日头条": "toutiao.com www.toutiao.com m.toutiao.com v.toutiao.com",
+  "AcFun": "acfun.cn www.acfun.cn m.acfun.cn",
+  "YouTube": "www.youtube.com youtube.com youtu.be m.youtube.com music.youtube.com www.youtube-nocookie.com",
+  "TikTok": "tiktok.com www.tiktok.com vm.tiktok.com vt.tiktok.com m.tiktok.com",
+  "Vimeo": "vimeo.com www.vimeo.com player.vimeo.com",
+  "Instagram": "www.instagram.com instagram.com",
+  "Facebook": "www.facebook.com facebook.com m.facebook.com fb.watch",
+  "X": "x.com www.x.com twitter.com www.twitter.com",
+  "腾讯视频": "v.qq.com m.v.qq.com film.qq.com wetv.vip www.wetv.vip",
+  "爱奇艺": "iqiyi.com www.iqiyi.com m.iqiyi.com m.iqiyi.com.tw iq.com www.iq.com",
+  "优酷": "youku.com www.youku.com v.youku.com m.youku.com t.youku.com isv.youku.com www.youku.tv",
+  "芒果TV": "mgtv.com www.mgtv.com m.mgtv.com w.mgtv.com",
+  "搜狐视频": "tv.sohu.com m.tv.sohu.com film.sohu.com",
+  "乐视视频": "www.le.com le.com m.le.com",
+  "央视网": "tv.cctv.com v.cctv.com",
+  "1905电影网": "1905.com www.1905.com m.1905.com vip.1905.com",
+  "豆瓣": "movie.douban.com m.douban.com www.douban.com douban.com doubanapp.com",
+  "Netflix": "www.netflix.com netflix.com",
+  "Disney+": "disneyplus.com www.disneyplus.com",
+  "Apple TV": "tv.apple.com",
+  "Prime Video": "primevideo.com www.primevideo.com",
+  "HBO Max": "www.max.com play.max.com www.hbomax.com play.hbomax.com",
+  "IMDb": "www.imdb.com imdb.com m.imdb.com imdb.to",
+  "TMDB": "www.themoviedb.org themoviedb.org tmdb.org www.tmdb.org",
+  "其他平台": "",
+}
+export type Platform = keyof typeof hosts
+export const PLATFORMS = Object.keys(hosts) as Platform[]
+const platforms = new Map(PLATFORMS.flatMap(p => hosts[p].split(" ").filter(Boolean).map(h => [h, p] as const)))
+const shortHosts = new Set([
+  "b23.tv", "v.douyin.com", "v.kuaishou.com", "xhslink.com", "www.xhslink.com", "t.cn",
+  "v.ixigua.com", "v.toutiao.com", "vt.tiktok.com", "vm.tiktok.com", "fb.watch", "imdb.to", "t.youku.com",
+])
+export function platformOf(host: string): Platform {
+  return platforms.get(host) || "其他平台"
+}
+
+function categoryFor(link: URL, platform: Platform): Kind | undefined {
+  const path = link.pathname
+  switch (platform) {
+    case "B站":
+      if (/^\/(?:bangumi\/(?:play|media)|cinema\/play)\//i.test(path))
+        return path.startsWith("/cinema/") ? "电影" : "其他"
+      return "自媒体"
+    case "AcFun": return path.startsWith("/bangumi/") ? "动画" : "自媒体"
+    case "豆瓣":
+      if (/\/(?:tv|tvshow)\/subject\//.test(path) || /\/tv\//.test(link.searchParams.get("uri") || "")) return "剧集"
+      if (link.hostname === "movie.douban.com" || /\/movie\/subject\//.test(path) || /\/movie\//.test(link.searchParams.get("uri") || "")) return "电影"
+      return
+    case "腾讯视频":
+      if (/\/(?:x\/page|x\/personal|page)\//.test(path)) return "自媒体"
+      return "其他"
+    case "爱奇艺": case "优酷": case "芒果TV": case "搜狐视频": case "乐视视频": case "央视网":
+    case "Netflix": case "Disney+": case "Apple TV": case "Prime Video": case "HBO Max":
+    case "IMDb": case "TMDB": case "1905电影网":
+      if (/\/(?:tv|tv-show|show|series|tvseries)\//i.test(path)) return "剧集"
+      if (/\/(?:movie|movies|film)\//i.test(path) || platform === "1905电影网") return "电影"
+      return "其他"
+    case "其他平台":
+      if (/^\/(movie|film|movies)\//i.test(path)) return "电影"
+      if (/^\/(tv|series|tvseries)\//i.test(path)) return "剧集"
+      return
+    default: return "自媒体"
+  }
+}
 
 export type Source = {
   url: string
@@ -20,7 +84,8 @@ export type Source = {
   bv?: string
   av?: string
   part?: number
-  shortBili?: string
+  kind?: Kind
+  short?: boolean
   youtube?: string
 }
 export type VideoInfo = {
@@ -29,6 +94,8 @@ export type VideoInfo = {
   duration: number
   url: string
   platform: Platform
+  kind?: Kind
+  year?: number
   cover?: string
   browserLookup?: boolean
   matched?: string
@@ -37,24 +104,10 @@ export type VideoInfo = {
 
 const bvPattern = /^BV[a-z0-9]{10}$/i
 const avPattern = /^av(\d+)$/i
-function platformOf(hostname: string): Platform {
-  const host = (domain: string) => hostname === domain || hostname.endsWith("." + domain)
-  if (host("bilibili.com") || host("b23.tv")) return "B站"
-  if (host("youtube.com") || host("youtu.be")) return "YouTube"
-  if (host("douyin.com") || host("iesdouyin.com")) return "抖音"
-  if (host("xiaohongshu.com") || host("xhslink.com")) return "小红书"
-  if (host("kuaishou.com") || host("gifshow.com")) return "快手"
-  if (host("channels.weixin.qq.com") || host("weixin.qq.com")) return "视频号"
-  if (host("weibo.com") || host("weibo.cn")) return "微博"
-  if (host("ixigua.com")) return "西瓜视频"
-  return "其他平台"
-}
-
 export function parseSource(value: string): Source | null {
   let raw = value.trim()
   if (/^(?:BV[a-z0-9]{10}|av\d+)(?:\?p=\d+)?$/i.test(raw)) raw = "https://www.bilibili.com/video/" + raw
-  if (/^(?:(?:www|m)\.)?(?:bilibili\.com|b23\.tv|youtube\.com|youtu\.be)\//i.test(raw))
-    raw = "https://" + raw
+  if (/^[\w.-]+\.[a-z]{2,}\//i.test(raw) && platformOf(raw.split("/")[0].toLowerCase()) !== "其他平台") raw = "https://" + raw
   let link: URL
   try {
     link = new URL(raw)
@@ -67,7 +120,9 @@ export function parseSource(value: string): Source | null {
   const query = link.searchParams
   const url = link.href
   const isShort = link.hostname === "b23.tv"
-  if (platform === "B站") {
+  const kind = categoryFor(link, platform)
+  const short = shortHosts.has(link.hostname)
+  if (platform === "B站" && kind === "自媒体") {
     const id = (isShort ? parts[0] : parts[0] === "video" ? parts[1] : query.get("bvid")) || ""
     const av = id.match(avPattern)?.[1]
     const bv = bvPattern.test(id) ? "BV" + id.slice(2) : undefined
@@ -75,10 +130,10 @@ export function parseSource(value: string): Source | null {
     if (bv || av) {
       const ref = bv || "av" + av
       const clean = "https://www.bilibili.com/video/" + ref + "/" + (part > 1 ? "?p=" + part : "")
-      return { platform, bv, av, part, url, publicUrl: clean, identity: "bili:" + ref + ":" + part }
+      return { platform, kind, bv, av, part, url, publicUrl: clean, identity: "bili:" + ref + ":" + part }
     }
     if (isShort && /^[a-z0-9_-]{2,32}$/i.test(id)) {
-      return { platform, url, part, shortBili: id, publicUrl: "", identity: "b23:" + id + ":" + part }
+      return { platform, kind, url, part, short: true, publicUrl: "", identity: "b23:" + id + ":" + part }
     }
   }
   if (platform === "YouTube") {
@@ -90,7 +145,7 @@ export function parseSource(value: string): Source | null {
           : query.get("v")) || ""
     if (/^[\w-]{11}$/.test(id)) {
       return {
-        platform,
+        platform, kind,
         url,
         publicUrl: "https://www.youtube.com/watch?v=" + id,
         identity: "youtube:" + id,
@@ -101,18 +156,22 @@ export function parseSource(value: string): Source | null {
   if (platform === "抖音") {
     const id = link.pathname.match(/\/video\/(\d+)/)?.[1] || query.get("modal_id")
     if (id && /^\d+$/.test(id))
-      return { platform, url, publicUrl: "https://www.douyin.com/video/" + id, identity: "douyin:" + id }
+      return { platform, kind, url, publicUrl: "https://www.douyin.com/video/" + id, identity: "douyin:" + id }
   }
   if (platform === "小红书") {
     const id = link.pathname.match(/\/(?:explore|discovery\/item)\/([a-zA-Z0-9]+)/)?.[1]
     if (id)
       return {
-        platform,
+        platform, kind,
         url,
         publicUrl: "https://www.xiaohongshu.com/explore/" + id,
         identity: "xhs:" + id,
       }
   }
+  if (platform === "Vimeo" && /^\/\d+\/?$/.test(link.pathname))
+    return { platform, kind, url, publicUrl: "https://vimeo.com/" + parts[0], identity: "vimeo:" + parts[0] }
+  if (platform === "TikTok" && /^\/@[\w.]+\/video\/\d+/.test(link.pathname))
+    return { platform, kind, url, publicUrl: "https://www.tiktok.com/" + parts.slice(0,3).join("/"), identity: "tiktok:" + parts[2] }
   // Keep content-specific parameters on other platforms. Only common tracking fields are ignored.
   const normalized = new URL(url)
   for (const key of [...normalized.searchParams.keys()]) {
@@ -124,25 +183,47 @@ export function parseSource(value: string): Source | null {
       normalized.searchParams.delete(key)
   }
   normalized.searchParams.sort()
-  return { platform, url, publicUrl: "", identity: "url:" + normalized.href }
+  return { platform, kind, short, url, publicUrl: "", identity: "url:" + normalized.href }
 }
 
 export function splitShare(input: string) {
   const text = input.trim()
-  const direct = text
-    .match(/https?:\/\/[^\s<>"“”【】〖〗]+/i)?.[0]
-    ?.replace(/[，。！？；、）》」』\]】,;]+$/, "")
+  const direct = text.match(/https?:\/\/[^\s<>"“”【】〖〗，。！？；、）》」』]+/i)?.[0]?.replace(/[\])},;.!]+$/, "")
   const source = parseSource(direct || text)
   if (!source) return null
   let title = direct ? text.slice(0, text.indexOf(direct)).trim() : ""
-  const creator = source.platform === "抖音" ? title.match(/看看【(.+?)的作品】/)?.[1]?.trim() : undefined
-  if ((title.startsWith("【") && title.endsWith("】")) || (title.startsWith("〖") && title.endsWith("〗")))
-    title = title.slice(1, -1)
+  if (!source.kind && !/解说|影评|预告|剪辑|混剪/.test(text)) {
+    if (/(?:电视剧|剧集)\s*《/.test(text)) source.kind = "剧集"
+    else if (/电影\s*《/.test(text)) source.kind = "电影"
+    else if (/纪录片\s*《/.test(text)) source.kind = "纪录片"
+  }
+  let creator = title.match(/(?:看看|来自)\s*【(.+?)的作品】/)?.[1]?.trim()
+  if (source.platform === "小红书") {
+    const note = title.match(/^(.*?)\s+-\s+([^|｜]+?)\s*[|｜]\s*小红书/)
+    const post = title.match(/^(.{1,64}?)\s*发布了一篇小红书笔记/)
+    if (note || post) {
+      creator = note?.[2] || post?.[1]
+      title = note?.[1] || ""
+    }
+  }
   title = title
-    .replace(/\s*[-_｜|]\s*(哔哩哔哩|bilibili|B站|抖音|小红书|YouTube)\s*$/i, "")
-    .replace(/^.*?复制打开抖音，?看看【(.+?)的作品】\s*/, "")
-    .replace(/^[\d.]+\s+复制打开抖音[，,]?\s*/, "")
+    .replace(/^.*?复制打开(?:抖音|快手)[，,]?\s*(?:看看【.+?的作品】)?\s*/, "")
+    .replace(/^(?:快手|微博|抖音)上的\s*[@＠]([^：:]+)[：:]\s*/, (_, name) => { creator = name; return "" })
+    .replace(/\s*[-_｜|]\s*(哔哩哔哩|bilibili|B站|抖音|小红书|YouTube|快手|微博|优酷|腾讯视频|爱奇艺|芒果TV|豆瓣)\s*$/i, "")
+    .replace(/^(?:我正在(?:看|观看|追)|我在(?:腾讯视频|爱奇艺|优酷|芒果TV)(?:上)?(?:看|追)|分享(?:视频|电影|电视剧)?)[：:\s]*/, "")
+    .replace(/^[【〖](.*)[】〗]$/, "$1")
     .trim()
+  if (direct && !title) {
+    const after = text.slice(text.indexOf(direct) + direct.length).trim()
+    title = after.match(/^(?:《([^》]+)》|【([^】]+)】)/)?.slice(1).find(Boolean) || ""
+  }
+  if (source.kind && source.kind !== "自媒体") {
+    title = title.match(/《([^》]+)》/)?.[1] || title
+      .replace(/[-_\s]*[（(](?:19|20)\d\d[）)].*$/, "")
+      .replace(/\s*第\s*\d+\s*集.*$/, "")
+      .replace(/[-_](?:电影|电视剧|综艺|动画|纪录片|全集|高清|在线观看).*$/, "")
+      .trim()
+  }
   return { source, creator, title: title.slice(0, 200) }
 }
 

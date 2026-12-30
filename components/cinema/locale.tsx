@@ -9,7 +9,9 @@ const labels: Record<string, string> = {
   全部: "All", 自媒体: "Videos", 电影: "Movies", 剧集: "Series", 动画: "Animation",
   综艺: "Variety", 纪录片: "Docs", 其他: "Other", B站: "Bilibili", 抖音: "Douyin",
   小红书: "RedNote", 快手: "Kuaishou", 视频号: "WeChat Channels", 微博: "Weibo",
-  西瓜视频: "Xigua Video", 其他平台: "Other", 已暂停加入: "Joins paused", 人数已满: "Group full",
+  西瓜视频: "Xigua Video", 今日头条: "Toutiao", 腾讯视频: "Tencent Video", 爱奇艺: "iQIYI",
+  优酷: "Youku", 芒果TV: "MangoTV", 搜狐视频: "Sohu Video", 乐视视频: "LeTV", 央视网: "CCTV",
+  "1905电影网": "1905 Movie", 豆瓣: "Douban", 其他平台: "Other", 已暂停加入: "Joins paused", 人数已满: "Group full",
 }
 
 const errors: Record<string, string> = {
@@ -66,19 +68,17 @@ const errors: Record<string, string> = {
   "这条推荐已撤回，或不属于你。": "This pick was removed or belongs to someone else.",
   "推荐语最多 260 字。": "Notes can be up to 260 characters.",
   "链接过长。": "That link is too long.",
-  "请填写完整的网页链接或 BV 号。": "Enter a full link or a BV ID.",
+  "请填写有效的观看链接，或留空。": "Enter a valid link or leave it blank.",
   "你已经推荐过这个节目，请在「我推荐的」中编辑。": "You’ve already shared this. Edit it in My picks.",
   "请先登录。": "Please sign in first.",
   "请选择要撤回的节目。": "Choose the pick you want to remove.",
   "操作无效。": "Invalid action.",
   "没找到这个分 P，请核对链接里的 p 参数。": "Part not found. Check the p parameter in the link.",
-  "短链暂时打不开。可以换用 BV 号、视频长链，或手填标题。": "Couldn’t open that short link. Use a BV ID, full URL or enter the title.",
-  "暂时读不到视频信息，可以保留链接并手填标题。": "Details unavailable. Keep the link and type a title.",
   "暂时无法读取节目单，请稍后重试。": "Couldn’t load the list. Please try again.",
   "请求格式不正确。": "Invalid request format.",
   "请检查填写的信息。": "Check the form and try again.",
-  "登录后可以识别视频。": "Sign in to fetch video details.",
-  "请粘贴分享链接、分享文案或 BV 号。": "Paste a share link, message or BV ID.",
+  "登录后可以识别链接。": "Sign in to look up a link.",
+  "请粘贴链接或含有链接的分享文案。": "Paste a link or a message containing one.",
   "暂时无法连接，请重试。": "Couldn’t connect. Please try again.",
   "封面过大，请换一张图片。": "That cover is too large. Try a smaller image."
 }

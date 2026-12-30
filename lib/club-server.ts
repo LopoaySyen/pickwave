@@ -401,8 +401,8 @@ async function program(input: Input, source: Source | null = null) {
     if (matches.results.length === 1) return matches.results[0].id
     if (matches.results.length > 1) throw new ClubError("有多个同名节目，请选择已有条目或填写年份。")
   }
-  const cover = known ? "" : field(input.cover, 240000, "封面过大，请换一张图片。", true)
-  if (cover && !/^data:image\/(webp|jpeg);base64,[a-zA-Z0-9+/]+=*$/.test(cover))
+  const cover = known?.poster ? "" : field(input.cover, 240000, "封面过大，请换一张图片。", true)
+  if (cover && !/^data:image\/(webp|jpeg|png);base64,[a-zA-Z0-9+/]+=*$/.test(cover))
     throw new ClubError("请重新选择封面图片。")
   const existing = await db
     .prepare(
@@ -482,7 +482,7 @@ async function recommend(user: User, input: Input) {
   const video =
     input.kind === "自媒体" || (typeof input.id === "string" && byId.get(input.id)?.kind === "自媒体")
   let source = raw ? (video ? splitShare(raw)?.source : parseSource(raw)) || null : null
-  if (raw && !source) throw new ClubError("请填写完整的网页链接或 BV 号。")
+  if (raw && !source) throw new ClubError("请填写有效的观看链接，或留空。")
   if (source && video) source = await resolveVideo(source)
   const url = source?.url || ""
   const publicUrl = video && input.publish === true ? source?.publicUrl || "" : ""

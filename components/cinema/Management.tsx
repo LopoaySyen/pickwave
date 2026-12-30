@@ -49,7 +49,7 @@ function RecordRow({ show, pick, savedList }: { show: Entry; pick?: Pick; savedL
 export function Management() {
   const { t } = useLocale()
   const shelves = [
-    { name: t("我推荐的", "My picks"), icon: Send, title: t("还没有推荐节目", "You haven’t shared a pick yet"), body: t("在这里可以编辑推荐语、调整分享群组或撤回推荐。", "Edit your notes, change which groups see a pick or remove a recommendation here.") },
+    { name: t("我推荐的", "My picks"), icon: Send, title: t("还没分享过内容", "You haven’t shared a pick yet"), body: t("在这里可以编辑推荐语、调整分享群组或撤回推荐。", "Edit your notes, change which groups see a pick or remove a recommendation here.") },
     { name: t("想看", "Watchlist"), icon: Bookmark, title: t("还没有想看的节目", "Your watchlist is empty"), body: t("点一下封面上的书签，就能把节目收进来。", "Tap the bookmark on a cover to save it here.") },
     { name: t("看过", "Watched"), icon: Eye, title: t("还没有观看记录", "No watch history yet"), body: t("标记看过后，放映厅的私域节目单会自动跳过它。", "Mark a title as watched and your private feed will skip it.") },
   ]
@@ -81,7 +81,7 @@ export function Management() {
             {tab === 1 && !!active.length && (
               <button className="btn vanilla" onClick={() => lottery(active)}><Dice5 size={18} />{t("随机抽一个", "Surprise me")}</button>
             )}
-            <button className="btn dark" onClick={() => recommend()}><Plus size={19} />{t("推荐节目", "Recommend")}</button>
+            <button className="btn dark" onClick={() => recommend()}><Plus size={19} />{t("推荐内容", "Recommend")}</button>
           </div>
         )}
       </div>

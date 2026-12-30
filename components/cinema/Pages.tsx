@@ -211,7 +211,7 @@ function Cards({
               aria-description={publicNote ? t("匿名推荐语 ", "Anonymous note: ") + publicNote : undefined}
             >
               <div className="art-frame">
-                {!video && videoGrid && layout === "grid" && show.poster && (
+                {((!video && videoGrid && layout === "grid") || show.poster?.startsWith("/api/cover/")) && show.poster && (
                   <img className="halo" alt="" src={show.poster} loading="lazy" />
                 )}
                 <Poster show={show} priority={i < 6} />
@@ -385,11 +385,11 @@ export function Home() {
             <Doodle />
             {t("今晚看点啥", "What’s on tonight")}<span>{t("？", "?")}</span>
           </h1>
-          <p>{plaza ? t("从 B 站视频到电影，发现大家的共同喜好。", "From quick clips to films, see what everyone loves.") : t("从 B 站视频到电影，和朋友一起攒节目单。", "From quick clips to films, share finds with friends.")}</p>
+          <p>{plaza ? t("从短视频到电影，发现大家的共同喜好。", "From quick clips to films, see what everyone loves.") : t("从短视频到电影，和朋友一起攒节目单。", "From quick clips to films, share finds with friends.")}</p>
           <div className="hero-actions">
             <button className="btn dark" onClick={() => recommend()}>
               <Plus size={20} strokeWidth={2.7} />
-              {t("推荐节目", "Recommend")}
+              {t("推荐内容", "Recommend")}
             </button>
             {!pool.length ? (
               <button className="btn vanilla" onClick={() => open({ type: "search" })}>
@@ -482,7 +482,7 @@ export function Home() {
                   </Empty>
                 ) : (
                   <FirstPick>
-                    <h3>{union.length ? t("这份节目单你都看过啦", "You’re all caught up!") : t("还没有群友推荐节目", "No picks from your groups yet")}</h3>
+                    <h3>{union.length ? t("这份节目单你都看过啦", "You’re all caught up!") : t("群友还没分享内容", "No picks from your groups yet")}</h3>
                     <p>{union.length ? t("有新的群友推荐时，节目会自动出现在这里。", "New recommendations will show up here.") : t("看到有趣的视频，记得分享给群友。", "Found something fun? Share it with your groups.")}</p>
                     <div className="actions">
                       {only && data.clubs.length > 1 ? (
@@ -563,7 +563,7 @@ function ClubPage({ club: c }: { club: Club }) {
           </button>
           <button className="btn dark" onClick={() => recommend()}>
             <Plus size={19} />
-            {t("推荐节目", "Recommend")}
+            {t("推荐内容", "Recommend")}
           </button>
           <button
             className="circle"

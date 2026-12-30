@@ -237,7 +237,7 @@ function Rules() {
       <section>
         <h3>{t("分享有趣内容", "Share a discovery")}</h3>
         <p>
-          {t("粘贴 B 站链接、BV 号或整段分享文案，识别后可以修改标题和 UP 主。同一视频合并统计，不同分 P 各算一个。其他平台也能手填标题和作者。", "Paste a Bilibili link, BV ID or share message. You can edit the title and creator before sharing. We count each part of a multi-part video separately. For other platforms, you can enter the details yourself.")}
+          {t("粘贴链接或完整分享文案，系统会自动识别平台和分类。可以手动修改信息，也可以直接输入标题推荐。", "Paste a link or share message to detect the platform and category. Edit the details or just type in a title.")}
         </p>
       </section>
       <section>
@@ -284,8 +284,8 @@ function Find({ initial }: { initial: Kind<"search"> }) {
         <Search size={19} />
         <input
           data-focus
-          aria-label={t("搜索节目、UP 主或平台", "Search by title, creator or platform")}
-          placeholder={t("搜标题、UP 主、平台，或粘贴视频链接", "Search titles or creators, or paste a link")}
+          aria-label={t("搜索标题、创作者或平台", "Search by title, creator or platform")}
+          placeholder={t("搜标题、创作者、平台，或粘贴链接", "Search titles or creators, or paste a link")}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />

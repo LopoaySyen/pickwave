@@ -30,7 +30,7 @@
 
 <h2 align="center">好东西，发给懂它的人</h2>
 
-在 [我的群组](https://pickwave.xelope.fun/?lang=zh#groups) 建个群，用 8 位邀请码或邀请链接把朋友拉进来。点 **推荐节目**，粘贴视频链接、分享文案或 BV 号。短片、电影、纪录片也可以直接填。
+在 [我的群组](https://pickwave.xelope.fun/?lang=zh#groups) 建个群，用 8 位邀请码或邀请链接把朋友拉进来。点 **推荐内容**，粘贴链接或整段分享文案。Pickwave 会识别平台，把短视频、创作视频归到「自媒体」，把电影、剧集、综艺等归到「影视」。信息不全时可以手动修改，没链接也能直接填标题。
 
 <p align="center">
   <img src="docs/pair-zh.jpg" width="100%" alt="编辑推荐群组时可从所有群组改为指定群组。节目管理里可以编辑推荐、整理想看和看过的内容。">
@@ -100,7 +100,7 @@ npm start
 
 项目使用 React、Vinext、Cloudflare Workers 和 D1。自行部署时，给 Worker 绑定名为 `DB` 的 D1 数据库，并按编号顺序应用 [drizzle](drizzle/) 中尚未执行的 SQL 文件。公开仓库不含线上数据和托管凭据。
 
-[界面](components/cinema/) · [群组和推荐](lib/club-server.ts) · [节目单汇总](lib/shows.ts) · [视频识别](lib/video-server.ts) · [数据表](db/schema.ts)
+[界面](components/cinema/) · [群组和推荐](lib/club-server.ts) · [节目单汇总](lib/shows.ts) · [链接识别](lib/video-server.ts) · [数据表](db/schema.ts)
 
 </details>
 

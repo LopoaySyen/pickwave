@@ -60,7 +60,7 @@ export function GroupSelector({
         <p className="scope-tip">
           {clubs.length
             ? t("以后加入或创建的群组也会自动同步。", "Groups you join or create later will get this pick too.")
-            : t("目前还没有群组。加入或创建群组后，这条推荐会自动同步。", "No groups yet. This pick will be shared automatically when you join or create one.")}
+            : t("加入或创建群组后，这条推荐会自动同步。", "Your pick will be shared when you join or create a group.")}
         </p>
       ) : (
         <>

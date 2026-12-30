@@ -30,7 +30,7 @@ Only got a quarter of an hour? Set the runtime limit to 15 minutes and hit **Sur
 
 <h2 align="center">Send a good find to the right crowd</h2>
 
-Create a group in [My groups](https://pickwave.xelope.fun/?lang=en#groups) and invite friends with an eight-character code or a link. Tap **Recommend** and paste a video link, a share message or a Bilibili BV ID. You can also type in the title of a short film, movie or documentary.
+Create a group in [My groups](https://pickwave.xelope.fun/?lang=en#groups) and invite friends with an eight-character code or a link. Tap **Recommend** and paste a link or share message. Pickwave detects the platform and shows the fields for **Creator video** or **Film & TV**. You can correct the details or simply type a title without a link.
 
 <p align="center">
   <img src="docs/pair-en.jpg" width="100%" alt="Choose which groups get a pick. My library lets you edit recommendations, save titles and track what you’ve watched.">
@@ -100,7 +100,7 @@ After changing the source, stop the server, run `npm run build` and restart with
 
 Pickwave uses React, Vinext, Cloudflare Workers and D1. For a separate deployment, bind a D1 database as `DB` and apply any pending SQL files from [drizzle](drizzle/) in numeric order. The repository excludes production data and hosting credentials.
 
-[Interface](components/cinema/) · [Groups and picks](lib/club-server.ts) · [Feed logic](lib/shows.ts) · [Video metadata](lib/video-server.ts) · [Schema](db/schema.ts)
+[Interface](components/cinema/) · [Groups and picks](lib/club-server.ts) · [Feed logic](lib/shows.ts) · [Link previews](lib/video-server.ts) · [Schema](db/schema.ts)
 
 </details>
 
