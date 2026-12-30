@@ -1,6 +1,7 @@
 import { useLocale, countOf } from "./locale"
 import { useState } from "react"
-import { ChevronDown, Clock3 } from "lucide-react"
+import { Clock3 } from "lucide-react"
+import { FilterMenu } from "./FilterMenu"
 import type { Entry } from "@/lib/shows"
 import { printDuration } from "@/lib/video"
 
@@ -21,22 +22,15 @@ export function useDuration<T extends Entry>(shelf: T[]) {
             (timed.length < active.length ? t("（仅计已知时长）", " (known runtimes only)") : "")
           : t("没有符合时长的视频", "No videos match this runtime")}
       </span>
-      <label className="sort">
-        <span>{minutes ? minutes + t(" 分钟内", " min or less") : t("不限时长", "Any length")}</span>
-        <ChevronDown size={15} />
-        <select
-          aria-label={t("按视频时长筛选", "Filter by runtime")}
-          value={minutes}
-          onChange={(e) => setMinutes(Number(e.target.value))}
-        >
-          <option value={0}>{t("不限时长", "Any length")}</option>
-          {[5, 15, 30, 60].map((m) => (
-            <option key={m} value={m}>
-              {m} {t("分钟内", "min or less")}
-            </option>
-          ))}
-        </select>
-      </label>
+      <FilterMenu
+        label={t("按视频时长筛选", "Filter by runtime")}
+        value={String(minutes)}
+        choices={[0, 5, 15, 30, 60].map(m => ({
+          value: String(m),
+          label: m ? m + t(" 分钟内", " min or less") : t("不限时长", "Any length"),
+        }))}
+        onChange={value => setMinutes(Number(value))}
+      />
     </div>
   )
 

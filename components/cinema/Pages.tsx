@@ -1,16 +1,17 @@
 import { useLocale, countOf } from "./locale"
-import { useState, type ReactNode } from "react"
+import { useEffect, useState, type ReactNode } from "react"
 import {
   ArrowDownWideNarrow,
   Bookmark,
   Check,
-  ChevronDown,
+  Clock3,
   CircleHelp,
   Copy,
   Dice5,
   Eye,
   Globe2,
   Heart,
+  History,
   LayoutGrid,
   List,
   ListVideo,
@@ -27,20 +28,46 @@ import { printDuration } from "@/lib/video"
 import { Doodle, Empty, PopArt, Poster, FirstPick } from "./Artwork"
 import { useCinema } from "./store"
 import { useDuration } from "./Duration"
+import { FilterMenu } from "./FilterMenu"
 
 function useListing(items: Entry[], people = 0) {
   const { t, label } = useLocale()
+  const { view, library, data, guard } = useCinema()
+  const plaza = view.tab === "square"
+  const [skipWatched, setSkipWatched] = useState(false)
+  const hideWatched = plaza && !!data.user && skipWatched
+  useEffect(() => {
+    if (plaza) {
+      try { setSkipWatched(localStorage.getItem("pickwave.hideWatched") === "1") } catch { /* Storage disabled */ }
+    }
+  }, [plaza])
+  function toggleWatched() {
+    guard(() => {
+      setSkipWatched(!hideWatched)
+      try { localStorage.setItem("pickwave.hideWatched", hideWatched ? "0" : "1") } catch { /* Use in-memory state */ }
+    }, t("登录后可以隐藏你看过的内容。", "Sign in to hide what you’ve already watched."))
+  }
   const [kind, setKind] = useState("全部")
   const [order, setOrder] = useState("votes")
   const [layout, setLayout] = useState("grid")
-  const filtered = items.filter(
+  const choices = [
+    { value: "votes", label: t("推荐最多", "Top picks"), icon: ArrowDownWideNarrow },
+    { value: "latest", label: t("最新加入", "Newest"), icon: History },
+  ]
+  if (order === "brief" || items.some(p => p.duration))
+    choices.push({ value: "brief", label: t("15 分钟内", "Up to 15 min"), icon: Clock3 })
+  if (people > 0)
+    choices.push({ value: "consensus", label: t("全员推荐", "Unanimous"), icon: UsersRound })
+  const matches = items.filter(
     (p) =>
       (kind === "全部" || p.kind === kind) &&
       (order !== "consensus" || p.votes === people) &&
       (order !== "brief" || (!!p.duration && p.duration <= 15 * 60)),
   )
-  if (order === "latest") filtered.sort((a, b) => b.recent - a.recent)
-  else filtered.sort((a, b) => b.votes - a.votes || b.recent - a.recent)
+  if (order === "latest") matches.sort((a, b) => b.recent - a.recent)
+  else matches.sort((a, b) => b.votes - a.votes || b.recent - a.recent)
+  const filtered = hideWatched ? matches.filter(p => !library.get(p.id)?.watched) : matches
+  const allWatched = !filtered.length && matches.length > 0
   const controls = (
     <div className="filters">
       <div className="categories" role="group" aria-label={t("节目类型", "Category")}>
@@ -59,27 +86,13 @@ function useListing(items: Entry[], people = 0) {
         ))}
       </div>
       <div className="arrange">
-        <label className="sort">
-          <ArrowDownWideNarrow size={18} />
-          <span>
-            {order === "votes"
-              ? t("推荐最多", "Top picks")
-              : order === "latest"
-                ? t("最新加入", "Newest")
-                : order === "brief"
-                  ? t("15 分钟内", "Up to 15 min")
-                  : t("全员推荐", "Unanimous")}
-          </span>
-          <ChevronDown size={16} />
-          <select value={order} aria-label={t("排序与筛选", "Sort and filter")} onChange={(e) => setOrder(e.target.value)}>
-            <option value="votes">{t("推荐最多", "Top picks")}</option>
-            <option value="latest">{t("最新加入", "Newest")}</option>
-            {(order === "brief" || items.some((p) => p.duration)) && (
-              <option value="brief">{t("15 分钟内", "Up to 15 min")}</option>
-            )}
-            {people > 0 && <option value="consensus">{t("全员推荐", "Unanimous")}</option>}
-          </select>
-        </label>
+        {plaza && (
+          <button type="button" role="switch" aria-checked={hideWatched} className="hide-watched" onClick={toggleWatched}>
+            <span aria-hidden="true" />
+            {t("隐藏已看", "Hide watched")}
+          </button>
+        )}
+        <FilterMenu label={t("排序与筛选", "Sort and filter")} choices={choices} value={order} onChange={setOrder} />
         <div className="mode" role="group" aria-label={t("切换视图", "Change view")}>
           <button
             aria-label={t("封面视图", "Grid view")}
@@ -109,8 +122,17 @@ function useListing(items: Entry[], people = 0) {
     <Cards
       items={filtered}
       layout={layout}
-      ranked={order === "votes" && kind === "全部"}
-      fallback={
+      top={order === "votes" && kind === "全部" && matches.length > 1 ? matches.slice(0, 3) : undefined}
+      fallback={allWatched ? (
+        <Empty
+          title={t("这些你都看过啦", "You’re all caught up!")}
+          body={t("符合当前筛选条件的内容都已标记为看过。", "You’ve watched everything that matches your filters.")}
+        >
+          <button className="btn dark" onClick={toggleWatched}>
+            <Eye size={17} />{t("显示已看", "Show watched")}
+          </button>
+        </Empty>
+      ) : (
         <Empty
           title={
             order === "consensus"
@@ -131,7 +153,7 @@ function useListing(items: Entry[], people = 0) {
             {t("查看全部", "Show all")}
           </button>
         </Empty>
-      }
+      )}
     />
   )
   return { filtered, controls, list }
@@ -140,14 +162,14 @@ function useListing(items: Entry[], people = 0) {
 function Cards({
   items,
   layout = "grid",
-  ranked = false,
+  top,
   fallback,
   source = false,
   only,
 }: {
   items: (Entry & { groupCount?: number })[]
   layout?: string
-  ranked?: boolean
+  top?: Entry[]
   fallback?: ReactNode
   source?: boolean
   only?: string
@@ -163,7 +185,7 @@ function Cards({
         <Cards
           items={items.slice(0, lastVideo + 1)}
           layout={layout}
-          ranked={ranked}
+          top={top}
           source={source}
           only={only}
         />
@@ -185,7 +207,7 @@ function Cards({
         const saved = !!library.get(show.id)?.saved,
           watched = !!library.get(show.id)?.watched
         const video = show.kind === "自媒体"
-        const hasRank = ranked && i < 3 && items.length > 1
+        const rank = top ? top.indexOf(show) + 1 : 0
         const group = club?.id || only
         const shares = source || group
           ? data.shares.filter((s) => s.id === show.id && (!group || s.club === group))
@@ -216,7 +238,7 @@ function Cards({
                 )}
                 <Poster show={show} priority={i < 6} />
                 {!!show.duration && <span className="duration">{printDuration(show.duration)}</span>}
-                {hasRank && <span className={"rank rank-" + (i + 1)}>TOP {i + 1}</span>}
+                {rank > 0 && <span className={"rank rank-" + rank}>TOP {rank}</span>}
                 {watched && (
                   <span className="watched">
                     <Eye size={13} />
