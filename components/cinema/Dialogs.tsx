@@ -24,7 +24,7 @@ import {
   UsersRound,
   X,
 } from "lucide-react"
-import { catalog, normalize } from "@/lib/shows"
+import { normalize, recommendedEntries } from "@/lib/shows"
 import { isInfoPage, parseSource, splitShare } from "@/lib/video"
 import { Poster, Toast } from "./Artwork"
 import { errorText, useCinema, type Modal } from "./store"
@@ -270,7 +270,7 @@ function Find({ initial }: { initial: Kind<"search"> }) {
           .map((s) => s.id)
       : [],
   )
-  const results = [...all.values()]
+  const results = recommendedEntries(all)
     .filter((p) =>
       link
         ? matchingIds.has(p.id) || (p.publicUrl && parseSource(p.publicUrl)?.identity === link.identity)
@@ -295,10 +295,12 @@ function Find({ initial }: { initial: Kind<"search"> }) {
           {results.length
             ? query
               ? en ? countOf(results.length, "result") : "找到 " + results.length + " 个节目"
-              : t("全部节目", "All titles")
-            : link
-              ? t("可以直接用这个链接添加推荐。", "Share this link as a new pick.")
-              : t("没有找到相关节目，你可以自己添加。", "No matches. You can add your own pick.")}
+              : t("全部推荐", "All recommendations")
+            : !query.trim()
+              ? t("还没有人推荐内容。来分享第一条吧！", "No recommendations yet. Share the first one!")
+              : link
+                ? t("可以直接用这个链接添加推荐。", "Share this link as a new pick.")
+                : t("没有找到相关节目，你可以自己添加。", "No matches. You can add your own pick.")}
         </p>
         {results.map((s) => (
           <button
@@ -415,7 +417,7 @@ function Details({ value }: { value: Kind<"detail"> }) {
   const groupList = [...new Set(shares.map((s) => s.club))].map(
     (id) => data.clubs.find((c) => c.id === id)?.name,
   )
-  const desc = entry.description || catalog.find((x) => x.id === show.id)?.description
+  const desc = entry.description
   const video = entry.kind === "自媒体"
   const watch = shares.find(s => s.url)?.url || (personal && pick?.url) || entry.publicUrl
   const provider = (watch && parseSource(watch)?.platform) || entry.platform

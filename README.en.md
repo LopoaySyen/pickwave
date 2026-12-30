@@ -78,7 +78,7 @@ Your local database is independent of the live site. To try this with two accoun
 <details>
 <summary><strong>How do the lists work?</strong></summary>
 
-A fresh instance starts with an empty public list. The built-in catalog helps you find titles, but only recommendations count. The default ranking counts distinct people per title. Choose **Unanimous** to see what every contributor has recommended. When the last person removes their pick, it leaves the public list.
+The public list and search results start empty. Only titles with active recommendations appear in Public, search results and title suggestions. The default ranking counts distinct people per title. Choose **Unanimous** to see what every contributor has recommended. When the last person withdraws a pick, it disappears from Public and search. Personal watchlists and viewing history stay intact.
 
 Your private feed includes only the groups you select. Titles shared across more groups come first, followed by the number of people who recommended them and how recently they did so.
 

@@ -2,7 +2,7 @@ import { useLocale } from "./locale"
 import { useEffect, useRef, useState, type FormEvent } from "react"
 import { Film, Globe2, ImagePlus, Link2, LoaderCircle, Play, Sparkles, Trash2, X } from "lucide-react"
 import { completeBiliPreview } from "@/lib/bili-browser"
-import { byId, KINDS, normalize, tidy, type Entry, type Kind } from "@/lib/shows"
+import { byId, KINDS, normalize, recommendedEntries, tidy, type Entry, type Kind } from "@/lib/shows"
 import {
   parseSource,
   PLATFORMS,
@@ -42,8 +42,9 @@ export function Recommend({ value }: { value: Draft }) {
   const initial = value.show
   const initialLink = !initial && value.title && splitShare(value.title) ? value.title : ""
   const initialTitle = initial?.title || (initialLink ? "" : value.title?.slice(0, 200)) || ""
+  const recommended = recommendedEntries(all)
   const names = initialTitle
-    ? Array.from(all.values()).filter((p) => titles(p).some((name) => normalize(name) === normalize(initialTitle)))
+    ? recommended.filter((p) => titles(p).some((name) => normalize(name) === normalize(initialTitle)))
     : []
   const [selected, setSelected] = useState<Entry | undefined>(initial)
   const [title, setTitle] = useState(initialTitle)
@@ -60,7 +61,7 @@ export function Recommend({ value }: { value: Draft }) {
   const video = kind === "自媒体"
   const key = normalize(title)
   const options = key
-    ? Array.from(all.values())
+    ? recommended
         .filter((p) => titles(p).some((name) => normalize(name).includes(key)))
         .sort(
           (a, b) =>
@@ -166,13 +167,13 @@ export function Recommend({ value }: { value: Draft }) {
             info = await completeBiliPreview(info, abort.signal)
             if (abort.signal.aborted) return
           }
-          const item = info.matched ? all.get(info.matched) : undefined
+          const item = info.matched ? recommended.find(p => p.id === info.matched) : undefined
           if (item && !manualKind.current) {
             choose(item, info.url)
             setNotice(
               data.picks.some((p) => p.id === item.id)
                 ? t("你推荐过这条内容，已载入原来的推荐。", "You’ve shared this video before. We’ve loaded your original pick.")
-                : t("节目库里已有这条内容，已为你匹配。", "We found this video in the catalog."),
+                : t("已有用户推荐过这条内容，已为你匹配。", "Matched an existing recommendation."),
             )
           } else {
             autofilled.current = info
@@ -356,7 +357,7 @@ export function Recommend({ value }: { value: Draft }) {
                   value={title}
                   maxLength={200}
                   required
-                  placeholder={t("搜索节目库或输入标题", "Search or enter a title")}
+                  placeholder={t("搜索已有推荐或输入标题", "Search or enter a title")}
                   onFocus={() => setFocus(true)}
                   onBlur={() => setFocus(false)}
                   onChange={(e) => {

@@ -348,7 +348,7 @@ async function program(input: Input, source: Source | null = null) {
           .prepare("SELECT id FROM programs WHERE normalized=? AND kind='自媒体'")
           .bind(key)
           .first()
-        if (duplicate || byVideoSource.has(source.identity))
+        if (duplicate)
           throw new ClubError("这个链接已收录，请在对应视频里推荐。")
         await db
           .prepare(

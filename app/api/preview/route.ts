@@ -17,7 +17,6 @@ export async function POST(request: Request) {
   let info: VideoInfo
   if (known) {
     info = {
-      matched: known.id,
       platform: source.platform,
       kind: known.kind,
       title: known.title,
@@ -28,7 +27,7 @@ export async function POST(request: Request) {
   } else {
     info = await fetchVideoInfo(source)
   }
-  if (!known && info.kind === "自媒体") {
+  if (info.kind === "自媒体") {
     const resolved = parseSource(info.url) || source
     const key = videoKey(resolved, "", "", "")
     const match = await database()
@@ -37,7 +36,7 @@ export async function POST(request: Request) {
       )
       .bind(key)
       .first<{ id: string }>()
-    info.matched = byVideoSource.get(resolved.identity)?.id || match?.id
+    info.matched = match?.id
   }
   const film = info.kind && info.kind !== "自媒体"
   if (!info.title) info.title = film ? share.title.match(/《([^》]+)》/)?.[1] || share.title : share.title

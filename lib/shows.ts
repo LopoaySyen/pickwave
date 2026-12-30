@@ -74,7 +74,7 @@ export const tidy = (s: string) =>
     .replace(/\s+/g, " ")
     .trim()
 
-// The catalogue supplies searchable metadata only. A recommendation creates the first vote.
+// Reference metadata enriches existing entries without seeding the list.
 const filmCatalog: Array<[string, string, Kind, number, string]> = [
   [
     "157336",
@@ -203,15 +203,21 @@ export const videoKey = (source: Source | null, title: string, creator: string, 
   source ? "video:" + source.identity : JSON.stringify([normalize(title), normalize(creator), platform])
 
 export function combine(data: Board) {
-  const all = new Map(byId)
-  data.shows.forEach((show) =>
+  const all = new Map<string, Entry>()
+  for (const show of data.shows) {
+    const metadata = byId.get(show.id)
     all.set(show.id, {
-      ...all.get(show.id),
+      ...metadata,
       ...show,
-      publicUrl: show.publicUrl || byId.get(show.id)?.publicUrl,
-    }),
-  )
+      publicUrl: show.publicUrl || metadata?.publicUrl,
+    })
+  }
   return all
+}
+
+// Saved and watched items can remain in a private library after the last vote is withdrawn.
+export function recommendedEntries(all: Map<string, Entry>) {
+  return [...all.values()].filter(entry => entry.votes > 0)
 }
 
 export function forClubs(shares: Share[], all: Map<string, Entry>, clubs: Set<string>) {

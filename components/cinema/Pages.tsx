@@ -23,7 +23,7 @@ import {
   UserPlus,
   UsersRound,
 } from "lucide-react"
-import { forClubs, joinStatus, KINDS, type Club, type Entry } from "@/lib/shows"
+import { forClubs, joinStatus, KINDS, recommendedEntries, type Club, type Entry } from "@/lib/shows"
 import { printDuration } from "@/lib/video"
 import { Doodle, Empty, PopArt, Poster, FirstPick } from "./Artwork"
 import { useCinema } from "./store"
@@ -378,7 +378,7 @@ export function Home() {
   const { t, en } = useLocale()
   const { data, all, library, recommend, lottery, open, view, go } = useCinema()
   const plaza = view.tab === "square"
-  const entries = data.shows.filter((p) => p.votes > 0).map((p) => all.get(p.id)!)
+  const entries = recommendedEntries(all)
   const square = useListing(entries, data.people)
   const [selected, setSelected] = useState("")
   const only = data.clubs.find((c) => c.id === selected)?.id
@@ -416,7 +416,7 @@ export function Home() {
             {!pool.length ? (
               <button className="btn vanilla" onClick={() => open({ type: "search" })}>
                 <ListVideo size={19} strokeWidth={2.4} />
-                {t("浏览节目库", "Browse")}
+                {t("浏览推荐", "Browse picks")}
               </button>
             ) : (
               <button className="btn vanilla" onClick={() => lottery(pool, undefined, plaza ? undefined : only)}>
