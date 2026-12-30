@@ -1,6 +1,5 @@
 "use client"
 import { createContext, useContext } from "react"
-import { printDuration } from "@/lib/video"
 import type { Board, Club, Entry, RecordItem } from "@/lib/shows"
 
 export type Tab = "home" | "square" | "groups" | "mine"
@@ -50,11 +49,4 @@ export const Context = createContext<CinemaStore | null>(null)
 export const useCinema = () => useContext(Context)!
 export const errorText = (error: unknown) =>
   error instanceof Error ? error.message : "暂时无法连接，请重试。"
-export const showInfo = (entry: Entry) =>
-  (entry.kind === "自媒体"
-    ? [entry.platform || "自媒体", entry.creator, printDuration(entry.duration)]
-    : [entry.kind, entry.year || ""]
-  )
-    .filter(Boolean)
-    .join(" · ")
 export const invite = (code: string) => code.substring(0, 4) + " " + code.substring(4)

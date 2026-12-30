@@ -1,9 +1,11 @@
+import { useLocale, countOf } from "./locale"
 import { useState } from "react"
 import { ChevronDown, Clock3 } from "lucide-react"
 import type { Entry } from "@/lib/shows"
 import { printDuration } from "@/lib/video"
 
 export function useDuration<T extends Entry>(shelf: T[]) {
+  const { t, en } = useLocale()
   const [minutes, setMinutes] = useState(0)
   const canLimit = (shelf.length > 1 && shelf.some((s) => s.duration)) || (minutes > 0 && shelf.length > 0)
   const active = canLimit && minutes ? shelf.filter((s) => s.duration && s.duration <= 60 * minutes) : shelf
@@ -14,24 +16,23 @@ export function useDuration<T extends Entry>(shelf: T[]) {
       <span>
         <Clock3 size={16} />
         {timed.length
-          ? timed.length +
-            " 个视频共 " +
+          ? (en ? countOf(timed.length, "video") + " · " : timed.length + " 个视频共 ") +
             printDuration(seconds) +
-            (timed.length < active.length ? "（仅计已知时长）" : "")
-          : "没有符合时长的视频"}
+            (timed.length < active.length ? t("（仅计已知时长）", " (known runtimes only)") : "")
+          : t("没有符合时长的视频", "No videos match this runtime")}
       </span>
       <label className="sort">
-        <span>{minutes ? minutes + " 分钟内" : "不限时长"}</span>
+        <span>{minutes ? minutes + t(" 分钟内", " min or less") : t("不限时长", "Any length")}</span>
         <ChevronDown size={15} />
         <select
-          aria-label="按视频时长筛选"
+          aria-label={t("按视频时长筛选", "Filter by runtime")}
           value={minutes}
           onChange={(e) => setMinutes(Number(e.target.value))}
         >
-          <option value={0}>不限时长</option>
+          <option value={0}>{t("不限时长", "Any length")}</option>
           {[5, 15, 30, 60].map((m) => (
             <option key={m} value={m}>
-              {m} 分钟内
+              {m} {t("分钟内", "min or less")}
             </option>
           ))}
         </select>

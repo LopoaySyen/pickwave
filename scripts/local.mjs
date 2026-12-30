@@ -9,7 +9,6 @@ const config = "dist/server/wrangler.json"
 const worker = "./node_modules/wrangler/bin/wrangler.js"
 const state = ".wrangler/state"
 const setupOnly = process.argv.includes("--setup")
-const open = process.argv.includes("--open") && process.platform === "win32"
 
 function run(args, read = false) {
   const result = spawnSync(process.execPath, args, {
@@ -31,8 +30,7 @@ async function running() {
 }
 
 function showPage() {
-  console.log("\n同频放映室已就绪  " + url + "\n")
-  if (open) spawn("explorer.exe", [url], { windowsHide: true, stdio: "ignore" }).unref()
+  console.log("\nPickwave is ready  " + url + "\n")
 }
 
 if (!setupOnly && (await running())) {
@@ -53,27 +51,27 @@ const tables = JSON.parse(
   ),
 )
 if (!tables[0].results.length) {
-  console.log("正在创建本地节目单数据库…")
+  console.log("Creating the local Pickwave database…")
   run([...sql, "--file", "drizzle/0000_flippant_demogoblin.sql"], true)
 }
 if (!tables[0].results.some((column) => column.name === "platform")) {
-  console.log("正在添加视频平台、创作者和时长字段…")
+  console.log("Adding video metadata…")
   run([...sql, "--file", "drizzle/0001_creator_videos.sql"], true)
 }
 if (!tables[0].results.some((column) => column.name === "share_scope")) {
-  console.log("正在添加推荐范围设置，已有推荐保留原来的分享范围…")
+  console.log("Adding sharing settings and preserving existing picks…")
   run([...sql, "--file", "drizzle/0002_recommendation_scope.sql"], true)
 }
 if (!tables[0].results.some((column) => column.name === "publish_note")) {
-  console.log("正在添加匿名推荐语设置，旧推荐语保持原有可见范围…")
+  console.log("Adding anonymous notes and preserving note visibility…")
   run([...sql, "--file", "drizzle/0003_anonymous_notes.sql"], true)
 }
 if (!tables[0].results.some((column) => column.name === "is_admin")) {
-  console.log("正在添加群组管理权限和入群设置…")
+  console.log("Adding group roles and invite settings…")
   run([...sql, "--file", "drizzle/0004_group_management.sql"], true)
 }
 if (!setupOnly) {
-  console.log("正在启动同频放映室，关闭此窗口或按 Ctrl+C 可停止。")
+  console.log("Starting Pickwave. Press Ctrl+C to stop.")
   const server = spawn(
     process.execPath,
     [

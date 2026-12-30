@@ -1,8 +1,9 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { ArrowLeft, Clapperboard, CodeXml, ListChecks, Search, UsersRound } from "lucide-react"
-import { combine, type Board, type Entry } from "@/lib/shows"
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react"
+import { ArrowLeft, Clapperboard, CodeXml, Languages, ListChecks, Search, UsersRound } from "lucide-react"
+import { Locale, locales, localizedEntries } from "./locale"
+import { type Board, type Entry } from "@/lib/shows"
 import { Context, errorText, type CinemaStore, type Modal, type Result, type View } from "./store"
 import { Groups, Home } from "./Pages"
 import { Management } from "./Management"
@@ -17,13 +18,31 @@ function getView(): View {
   if (page === "mine" || page === "square") return { tab: page }
   return { tab: "home" }
 }
-const navigation = [
-  { id: "home", label: "放映厅", Icon: Clapperboard },
-  { id: "groups", label: "我的群组", Icon: UsersRound },
-  { id: "mine", label: "节目管理", Icon: ListChecks },
-] as const
 
-export default function Cinema({ initial }: { initial: Board }) {
+export default function Cinema({ initial, language }: { initial: Board; language: "zh" | "en" }) {
+  const [lang, setLang] = useState(language)
+  const locale = locales[lang]
+  const { t, en, feedback } = locale
+  const htmlLang = en ? "en" : "zh-CN"
+  useEffect(() => {
+    document.documentElement.lang = htmlLang
+    document.title = t("同频放映室 Pickwave · 今晚看点啥？", "Pickwave · What’s on tonight?")
+    document.cookie = "pw_lang=" + lang + "; Path=/; Max-Age=31536000; SameSite=Lax"
+  }, [lang, htmlLang, t])
+
+  function switchLanguage() {
+    const next = en ? "zh" : "en"
+    const url = new URL(location.href)
+    url.searchParams.set("lang", next)
+    history.replaceState(history.state, "", url)
+    setStatus("")
+    setLang(next)
+  }
+  const navigation = [
+    { id: "home", label: t("放映厅", "Home"), Icon: Clapperboard },
+    { id: "groups", label: t("我的群组", "My groups"), Icon: UsersRound },
+    { id: "mine", label: t("节目管理", "My library"), Icon: ListChecks },
+  ] as const
   const [data, setData] = useState(initial)
   const [view, setView] = useState<View>({ tab: "home" })
   const home = view.tab === "home" || view.tab === "square"
@@ -68,7 +87,7 @@ export default function Cinema({ initial }: { initial: Board }) {
   }, [])
 
   const update: CinemaStore["update"] = async (action, body = {}) => {
-    if (inflight.current) throw new Error("上一步还在保存，请稍等。")
+    if (inflight.current) throw new Error(t("上一步还在保存，请稍等。", "Still saving your last change. Please wait."))
     inflight.current = true
     sequence.current++
     setBusy(true)
@@ -81,10 +100,10 @@ export default function Cinema({ initial }: { initial: Board }) {
       const result: Result & { error?: string } = await response.json()
       if (!response.ok) {
         if (response.status === 401) {
-          setModal({ type: "auth", reason: "登录已过期，请重新登录。" })
+          setModal({ type: "auth", reason: t("登录已过期，请重新登录。", "Your session expired. Sign in again to continue.") })
           setData((prev) => ({ ...prev, user: null, clubs: [], picks: [], shares: [], library: [] }))
         }
-        throw new Error(result.error || "没有保存成功，请重试。")
+        throw new Error(result.error ? feedback(result.error) : t("没有保存成功，请重试。", "Couldn’t save your changes. Try again."))
       }
       setData(result.data)
       setOffline(false)
@@ -92,7 +111,7 @@ export default function Cinema({ initial }: { initial: Board }) {
     } catch (error) {
       if (error instanceof TypeError || error instanceof SyntaxError) {
         setOffline(true)
-        throw new Error("连接失败，请检查网络后重试。")
+        throw new Error(t("连接失败，请检查网络后重试。", "Connection failed. Check your network and try again."))
       }
       throw error
     } finally {
@@ -139,6 +158,7 @@ export default function Cinema({ initial }: { initial: Board }) {
     callback?.()
   }
 
+  const inviteReason = useEffectEvent(() => t("登录后即可用这张邀请加入群组。", "Sign in to accept this invitation."))
   useEffect(() => {
     function onRoute() {
       close()
@@ -150,7 +170,7 @@ export default function Cinema({ initial }: { initial: Board }) {
         if (signedIn.current) join()
         else {
           pending.current = join
-          open({ type: "auth", reason: "登录后即可用这张邀请加入群组。" })
+          open({ type: "auth", reason: inviteReason() })
         }
       }
       const top = history.state?.scrollTop ?? 0
@@ -181,7 +201,7 @@ export default function Cinema({ initial }: { initial: Board }) {
     return () => document.removeEventListener("keydown", handle)
   }, [open, modal])
 
-  const all = useMemo(() => combine(data), [data])
+  const all = useMemo(() => localizedEntries(data, en), [data, en])
   const library = useMemo(() => new Map(data.library.map((x) => [x.id, x])), [data])
   const club = data.clubs.find((c) => c.id === view.group)
   const mark: CinemaStore["mark"] = (show, key) => {
@@ -193,27 +213,27 @@ export default function Cinema({ initial }: { initial: Board }) {
             message(
               key === "watched"
                 ? value
-                  ? "已看过，待看单会自动跳过"
-                  : "已取消看过"
+                  ? t("已看过，待看单会自动跳过", "Marked as watched. We’ll skip it in your private feed.")
+                  : t("已取消看过", "Marked as unwatched")
                 : value
-                  ? "已加入「想看」"
-                  : "已从「想看」移除",
+                  ? t("已加入「想看」", "Added to your watchlist")
+                  : t("已从「想看」移除", "Removed from your watchlist"),
             )
           })
-          .catch((error) => message(errorText(error)))
+          .catch((error) => message(feedback(errorText(error))))
       },
-      key === "saved" ? "登录后，想看的节目会收进你的节目单。" : "登录后可以记录看过的节目。",
+      key === "saved" ? t("登录后，想看的节目会收进你的节目单。", "Sign in to save this to your watchlist.") : t("登录后可以记录看过的节目。", "Sign in to track what you’ve watched."),
     )
   }
   const recommend: CinemaStore["recommend"] = (show, title) =>
     guard(
       () => open({ type: "recommend", show, title, group: club?.id }),
-      "登录后就能推荐节目，和朋友一起攒节目单。",
+      t("登录后就能推荐节目，和朋友一起攒节目单。", "Sign in to share a pick with friends."),
     )
   const lottery: CinemaStore["lottery"] = (items, previous, group) => {
     const available = items.filter((x) => !library.get(x.id)?.watched)
     if (!available.length) {
-      message("这里还没有未看的节目，换个筛选试试吧")
+      message(t("这里还没有未看的节目，换个筛选试试吧", "Nothing unwatched here. Try another filter."))
       return
     }
     const choices = available.length > 1 ? available.filter((x) => x.id !== previous) : available
@@ -241,7 +261,7 @@ export default function Cinema({ initial }: { initial: Board }) {
     afterLogin,
   }
   const nav = (
-    <nav aria-label="主要导航" className="navigation">
+    <nav aria-label={t("主要导航", "Main navigation")} className="navigation">
       {navigation.map(({ id, label, Icon }) => (
         <button key={id} aria-current={(home ? "home" : view.tab) === id ? "page" : undefined} onClick={() => go(id)}>
           <Icon size={19} strokeWidth={2.2} />
@@ -262,28 +282,33 @@ export default function Cinema({ initial }: { initial: Board }) {
     </nav>
   )
   return (
+    <Locale.Provider value={locale}>
     <Context.Provider value={store}>
-      <header className="mast">
+      <header lang={htmlLang} className="mast">
         <div className="wrap head-content">
-          <button className="brand" onClick={() => go("home")} aria-label="同频放映室首页">
+          <button className="brand" onClick={() => go("home")} aria-label={t("同频放映室首页", "Pickwave home")}>
             <img width="48" height="45" src="/favicon.svg" alt="" />
-            同频放映室
+            {t("同频放映室", "Pickwave")}
           </button>
           {nav}
           <div className="head-side">
             <button
               className="search-trigger"
               onClick={() => open({ type: "search" })}
-              aria-label="搜索节目"
+              aria-label={t("搜索节目", "Search picks")}
             >
               <Search size={18} />
-              <span>搜节目、UP 主</span>
+              <span>{t("搜节目、UP 主", "Titles, creators")}</span>
               <kbd>Ctrl K</kbd>
+            </button>
+            <button className="language-button" type="button" onClick={switchLanguage}
+              lang={en ? "zh-CN" : "en"} aria-label={en ? "切换到中文" : "Switch to English"}>
+              <Languages size={17} aria-hidden="true" />{en ? "中文" : "EN"}
             </button>
             {data.user ? (
               <button
                 className="account"
-                aria-label={"我的账号，" + data.user.name}
+                aria-label={t("我的账号，", "My account, ") + data.user.name}
                 onClick={() => open({ type: "profile" })}
               >
                 <span className="avatar">{Array.from(data.user.name)[0]}</span>
@@ -291,44 +316,45 @@ export default function Cinema({ initial }: { initial: Board }) {
               </button>
             ) : (
               <button className="login-btn" onClick={() => open({ type: "auth" })}>
-                登录 / 注册
+                {t("登录 / 注册", "Sign in / Join")}
               </button>
             )}
           </div>
         </div>
       </header>
-      <main className="wrap stage" key={home ? "home" : view.tab + view.group}>
+      <main lang={htmlLang} className="wrap stage" key={home ? "home" : view.tab + view.group}>
         {offline && (
           <div role="alert" className="offline">
-            连接中断，节目单可能不是最新的。<button onClick={refresh}>重新连接</button>
+            {t("连接中断，节目单可能不是最新的。", "You’re offline. This list may be out of date.")}<button onClick={refresh}>{t("重新连接", "Reconnect")}</button>
           </div>
         )}
         {club && (
           <div className="crumb">
             <button className="back-link" onClick={back}>
               <ArrowLeft size={18} strokeWidth={2.4} />
-              返回上一页
+              {t("返回上一页", "Back")}
             </button>
           </div>
         )}
         {home ? <Home /> : view.tab === "groups" ? <Groups /> : <Management />}
       </main>
-      <footer className="wrap site-foot">
+      <footer lang={htmlLang} className="wrap site-foot">
         <span>
           <img src="/favicon.svg" width="26" height="25" alt="" />
-          <span className="footer-brand">同频放映室 <small lang="en">Pickwave</small></span>
+          <span className="footer-brand">{en ? "Pickwave" : <>同频放映室 <small lang="en">Pickwave</small></>}</span>
         </span>
-        <nav className="source-links" aria-label="源码与许可">
+        <nav className="source-links" aria-label={t("源码与许可", "Source and license")}>
           <a href={repository} target="_blank" rel="noopener noreferrer">
-            <CodeXml size={17} aria-hidden="true" />GitHub 源码
+            <CodeXml size={17} aria-hidden="true" />{t("GitHub 源码", "GitHub")}
           </a>
           <a href={repository + "/blob/main/LICENSE"} target="_blank" rel="license noopener noreferrer"
-            aria-label="查看 MITNC-1.1 许可证">MITNC-1.1</a>
+            aria-label={t("查看 MITNC-1.1 许可证", "View the MITNC-1.1 license")}>MITNC-1.1</a>
         </nav>
-        <button onClick={() => open({ type: "rules" })}>节目单是怎么生成的？</button>
+        <button onClick={() => open({ type: "rules" })}>{t("节目单是怎么生成的？", "How do lists work?")}</button>
       </footer>
       {modal && <Dialogs key={modal.type} />}
       {!modal && <Toast />}
     </Context.Provider>
+    </Locale.Provider>
   )
 }

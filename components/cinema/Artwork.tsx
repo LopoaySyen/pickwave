@@ -1,8 +1,10 @@
+import { useLocale } from "./locale"
 import { X, Clapperboard, Film, Play } from "lucide-react"
 import { useCinema } from "./store"
 import type { Entry } from "@/lib/shows"
 
 export function Poster({ show, priority = false }: { show: Entry; priority?: boolean }) {
+  const { t, label } = useLocale()
   if (show.poster)
     return (
       <img
@@ -10,20 +12,20 @@ export function Poster({ show, priority = false }: { show: Entry; priority?: boo
         src={show.poster}
         loading={priority ? "eager" : "lazy"}
         decoding="async"
-        alt={show.title + " 封面"}
+        alt={show.title + t(" 封面", " cover")}
       />
     )
   const tone = Array.from(show.title).reduce((n, s) => n + s.charCodeAt(0), 0) % 6
   return (
     <div
       className={"poster handmade tone-" + tone + (show.kind === "自媒体" ? " handmade-video" : "")}
-      aria-label={show.title + " 自动封面"}
+      aria-label={show.title + t(" 自动封面", " auto-generated cover")}
     >
       <div className="perfs" />
       {show.kind === "自媒体" ? <Play size={30} fill="currentColor" /> : <Film size={24} />}
       <b>{show.title}</b>
       <span>
-        {show.platform || show.kind} {show.year || ""}
+        {label(show.platform || show.kind)} {show.year || ""}
       </span>
       <div className="perfs" />
     </div>
@@ -84,6 +86,7 @@ export function Doodle() {
 }
 
 export function FirstPick({ group = false, children }: { group?: boolean; children?: React.ReactNode }) {
+  const { t } = useLocale()
   return (
     <div className="first-pick">
       <svg className="ticket-mascot" viewBox="0 0 224 142" width="200" height="127" aria-hidden="true">
@@ -131,8 +134,8 @@ export function FirstPick({ group = false, children }: { group?: boolean; childr
       </svg>
       {children ?? (
         <>
-          <h3>{group ? "群里还没有推荐" : "还没有人推荐节目"}</h3>
-          <p>{group ? "群友分享的节目和推荐语会出现在这里。" : "分享最近刷到的有趣内容，看看有多少人和你同频。"}</p>
+          <h3>{group ? t("群里还没有推荐", "No picks in this group yet") : t("还没有人推荐节目", "Be the first to share a pick")}</h3>
+          <p>{group ? t("群友分享的节目和推荐语会出现在这里。", "Your group’s recommendations and notes will appear here.") : t("分享最近刷到的有趣内容，看看有多少人和你同频。", "Share something that caught your eye and see who else is into it.")}</p>
         </>
       )}
     </div>
@@ -161,11 +164,12 @@ export function Empty({
 }
 
 export function Toast() {
+  const { t } = useLocale()
   const { status, message } = useCinema()
   return status ? (
     <div className="toast" role="status">
       {status}
-      <button aria-label="关闭提示" onClick={() => message("")}>
+      <button aria-label={t("关闭提示", "Dismiss")} onClick={() => message("")}>
         <X size={14} />
       </button>
     </div>

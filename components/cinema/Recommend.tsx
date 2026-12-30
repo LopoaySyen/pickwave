@@ -1,3 +1,4 @@
+import { useLocale } from "./locale"
 import { useEffect, useRef, useState, type FormEvent } from "react"
 import { Film, Globe2, ImagePlus, Link2, LoaderCircle, Play, Sparkles, Trash2, X } from "lucide-react"
 import { byId, KINDS, normalize, tidy, type Entry, type Kind } from "@/lib/shows"
@@ -10,7 +11,8 @@ import {
   type Platform,
   type VideoInfo,
 } from "@/lib/video"
-import { errorText, showInfo, useCinema, type Modal } from "./store"
+import { errorText, useCinema, type Modal } from "./store"
+import { titles } from "./locale"
 import { Poster } from "./Artwork"
 import { distributionFor, distributionMessage, GroupSelector } from "./Sharing"
 
@@ -34,12 +36,13 @@ async function posterData(file: File) {
 }
 
 export function Recommend({ value }: { value: Draft }) {
+  const { t, en, label, feedback, showInfo } = useLocale()
   const { data, library, update, close, message, busy, all, open } = useCinema()
   const initial = value.show
   const initialLink = !initial && value.title && splitShare(value.title) ? value.title : ""
   const initialTitle = initial?.title || (initialLink ? "" : value.title?.slice(0, 200)) || ""
   const names = initialTitle
-    ? Array.from(all.values()).filter((p) => normalize(p.title) === normalize(initialTitle))
+    ? Array.from(all.values()).filter((p) => titles(p).some((name) => normalize(name) === normalize(initialTitle)))
     : []
   const [selected, setSelected] = useState<Entry | undefined>(initial)
   const [title, setTitle] = useState(initialTitle)
@@ -57,16 +60,17 @@ export function Recommend({ value }: { value: Draft }) {
   const key = normalize(title)
   const options = key
     ? Array.from(all.values())
-        .filter((p) => normalize(p.title).includes(key))
+        .filter((p) => titles(p).some((name) => normalize(name).includes(key)))
         .sort(
           (a, b) =>
-            Number(normalize(b.title) === key) - Number(normalize(a.title) === key) || b.votes - a.votes,
+            Number(titles(b).some((name) => normalize(name) === key)) -
+            Number(titles(a).some((name) => normalize(name) === key)) || b.votes - a.votes,
         )
     : []
   const matches = video
     ? []
     : options.filter(
-        (p) => normalize(p.title) === key && p.kind === kind && (!year || p.year === Number(year)),
+        (p) => titles(p).some((name) => normalize(name) === key) && p.kind === kind && (!year || p.year === Number(year)),
       )
   const exact = selected || (matches.length === 1 ? matches[0] : undefined)
   const pick = data.picks.find((x) => x.id === exact?.id)
@@ -126,7 +130,7 @@ export function Recommend({ value }: { value: Draft }) {
     }
     if (!share || selected) {
       setPending(null)
-      if (now && text && !share) setError("请粘贴视频链接、分享文案或 BV 号。")
+      if (now && text && !share) setError(t("请粘贴视频链接、分享文案或 BV 号。", "Paste a video link, share message or BV ID."))
       return
     }
     setPlatform(share.source.platform)
@@ -148,14 +152,14 @@ export function Recommend({ value }: { value: Draft }) {
           })
           const info = (await response.json()) as VideoInfo & { error?: string }
           if (abort.signal.aborted) return
-          if (!response.ok) throw new Error(info.error || "暂时无法识别，仍可手动填写。")
+          if (!response.ok) throw new Error(info.error ? feedback(info.error) : t("暂时无法识别，仍可手动填写。", "We couldn’t fetch the details. You can enter them manually."))
           const item = info.matched ? all.get(info.matched) : undefined
           if (item) {
             choose(item, info.url)
             setNotice(
               data.picks.some((p) => p.id === item.id)
-                ? "你推荐过这个视频，已载入原来的推荐。"
-                : "节目库里已有这个视频，已为你匹配。",
+                ? t("你推荐过这个视频，已载入原来的推荐。", "You’ve shared this video before. We’ve loaded your original pick.")
+                : t("节目库里已有这个视频，已为你匹配。", "We found this video in the catalog."),
             )
           } else {
             autofilled.current = info
@@ -169,12 +173,12 @@ export function Recommend({ value }: { value: Draft }) {
             if (thumb) setCover((prev) => prev || thumb)
             setFocus(false)
             setNotice(
-              info.notice ||
+              (info.notice && feedback(info.notice)) ||
                 (info.creator
-                  ? "已识别视频，提交前可以修改。"
+                  ? t("已识别视频，提交前可以修改。", "Video found. You can edit the details before sharing.")
                   : info.title
-                    ? "已从分享文案提取标题，请核对。"
-                    : "已识别链接，请填写视频标题。"),
+                    ? t("已从分享文案提取标题，请核对。", "We found a title in the share message. Please check it.")
+                    : t("已识别链接，请填写视频标题。", "Link recognized. Add the video title.")),
             )
           }
         } catch (err) {
@@ -184,7 +188,7 @@ export function Recommend({ value }: { value: Draft }) {
             if (fallback.title) setTitle(fallback.title)
           }
           setNotice(
-            err instanceof Error && err.name !== "TypeError" ? err.message : "暂时无法识别，仍可手动填写。",
+            err instanceof Error && err.name !== "TypeError" ? err.message : t("暂时无法识别，仍可手动填写。", "We couldn’t fetch the details. You can enter them manually."),
           )
         } finally {
           if (!abort.signal.aborted) setPending(null)
@@ -202,26 +206,26 @@ export function Recommend({ value }: { value: Draft }) {
     event.preventDefault()
     if (pending || busy || uploading) return
     if (!tidy(title)) {
-      setError("先填一个标题吧。")
+      setError(t("先填一个标题吧。", "Enter a title first."))
       return
     }
     if (url.trim() && !(video ? extracted : parseSource(url))) {
-      setError("请填写有效的观看链接，或留空。")
+      setError(t("请填写有效的观看链接，或留空。", "Enter a valid link or leave it blank."))
       return
     }
     if (!selected && matches.length > 1) {
-      setError("有多个同名节目，请选择已有作品或填写年份。")
+      setError(t("有多个同名节目，请选择已有作品或填写年份。", "Several titles match. Select one or add a year."))
       setFocus(true)
       return
     }
     if (!selected && exact && pick) {
       choose(exact)
-      setError("你已经推荐过了，已载入原来的内容，确认后可以更新。")
+      setError(t("你已经推荐过了，已载入原来的内容，确认后可以更新。", "You already recommended this. Review the details and save your changes."))
       return
     }
     const seconds = video ? readDuration(duration) : 0
     if (seconds < 0 || seconds > 604800) {
-      setError("时长可以填分钟数，也可以写成 08:30 或 1:25:30。")
+      setError(t("时长可以填分钟数，也可以写成 08:30 或 1:25:30。", "Enter minutes or a time like 08:30 or 1:25:30."))
       return
     }
     try {
@@ -244,33 +248,33 @@ export function Recommend({ value }: { value: Draft }) {
       close()
       message(
         (pick
-          ? "推荐已更新"
-          : "已推荐《" + tidy(title).slice(0, 24) + (tidy(title).length > 24 ? "…" : "") + "》") +
+          ? t("推荐已更新", "Recommendation updated")
+          : t("已推荐《", "Shared “") + tidy(title).slice(0, 24) + (tidy(title).length > 24 ? "…" : "") + t("》", "”")) +
           " · " +
-          distributionMessage(sharing, result.data.clubs.length),
+          distributionMessage(sharing, result.data.clubs.length, en),
       )
     } catch (err) {
-      setError(errorText(err))
+      setError(feedback(errorText(err)))
     }
   }
   function withdraw() {
     if (!pick) return
     open({
       type: "confirm",
-      title: "撤回推荐？",
-      body: "这条推荐会从所有群组和公开统计中移除，你的「想看」和「看过」记录会保留。",
-      label: "确认撤回",
+      title: t("撤回推荐？", "Remove this pick?"),
+      body: t("这条推荐会从所有群组和公开统计中移除，你的「想看」和「看过」记录会保留。", "This removes your recommendation from your groups and the public vote count. Your watchlist and history stay intact."),
+      label: t("确认撤回", "Remove pick"),
       action: async () => {
         await update("withdraw", { id: pick.id })
         close()
-        message("已撤回推荐")
+        message(t("已撤回推荐", "Recommendation removed"))
       },
     })
   }
 
   return (
     <form className="stack rec-form" onSubmit={submit}>
-      <h2 id="dialog-title">{pick ? "编辑推荐" : "推荐节目"}</h2>
+      <h2 id="dialog-title">{pick ? t("编辑推荐", "Edit pick") : t("推荐节目", "Recommend")}</h2>
       {selected ? (
         <div className={"chosen" + (video ? " chosen-video" : "")}>
           <Poster show={selected} priority />
@@ -280,13 +284,13 @@ export function Recommend({ value }: { value: Draft }) {
           </div>
           {(!pick || !initial) && (
             <button type="button" className="text-button push" onClick={() => choose()}>
-              重选
+              {t("重选", "Change")}
             </button>
           )}
         </div>
       ) : (
         <>
-          <div className="rec-switch" role="group" aria-label="推荐内容">
+          <div className="rec-switch" role="group" aria-label={t("推荐内容", "Content type")}>
             <button
               type="button"
               aria-pressed={video}
@@ -295,7 +299,7 @@ export function Recommend({ value }: { value: Draft }) {
               }}
             >
               <Play size={16} fill="currentColor" />
-              自媒体视频
+              {t("自媒体视频", "Online video")}
             </button>
             <button
               type="button"
@@ -308,7 +312,7 @@ export function Recommend({ value }: { value: Draft }) {
               }}
             >
               <Film size={17} />
-              影视及其他
+              {t("影视及其他", "Film, TV & more")}
             </button>
           </div>
           {video && (
@@ -317,10 +321,10 @@ export function Recommend({ value }: { value: Draft }) {
                 <Link2 size={18} />
                 <input
                   data-focus
-                  aria-label="视频链接或分享文案"
+                  aria-label={t("视频链接或分享文案", "Video link or share message")}
                   value={url}
                   maxLength={4096}
-                  placeholder="粘贴链接、BV 号或完整分享文案"
+                  placeholder={t("粘贴链接、BV 号或完整分享文案", "Link, BV ID or share message")}
                   onChange={(e) => setLink(e.target.value)}
                   onKeyDown={(e) => {
                     if (e.key === "Enter") {
@@ -340,7 +344,7 @@ export function Recommend({ value }: { value: Draft }) {
                       setDuration("")
                       setCover("")
                     }}
-                    aria-label="清空视频信息"
+                    aria-label={t("清空视频信息", "Clear video details")}
                   >
                     <X size={16} />
                   </button>
@@ -352,17 +356,17 @@ export function Recommend({ value }: { value: Draft }) {
                 disabled={!url.trim() || !!pending}
                 onClick={() => setLink(url, true)}
               >
-                {pending ? <LoaderCircle className="spin" size={16} /> : <Sparkles size={16} />}识别
+                {pending ? <LoaderCircle className="spin" size={16} /> : <Sparkles size={16} />}{t("识别", "Fetch")}
               </button>
             </div>
           )}
           {video && (
             <p className="video-hint" role="status">
-              {pending ? "正在读取视频信息…" : notice || "B 站链接可自动填入信息，也可以直接手填。"}
+              {pending ? t("正在读取视频信息…", "Looking up the video…") : notice || t("B 站链接可自动填入信息，也可以直接手填。", "Paste a Bilibili link to fill in details or enter them yourself.")}
             </p>
           )}
           <label className="field">
-            {video ? "视频标题" : "节目名称"}
+            {video ? t("视频标题", "Video title") : t("节目名称", "Title")}
             <textarea
               className="show-title"
               rows={1}
@@ -370,7 +374,7 @@ export function Recommend({ value }: { value: Draft }) {
               value={title}
               maxLength={200}
               required
-              placeholder={video ? "输入视频标题" : "搜索节目库，或直接输入新节目名"}
+              placeholder={video ? t("输入视频标题", "Enter a title") : t("搜索节目库，或直接输入新节目名", "Search or enter a new title")}
               onFocus={() => setFocus(true)}
               onBlur={() => setFocus(false)}
               onChange={(e) => {
@@ -405,24 +409,24 @@ export function Recommend({ value }: { value: Draft }) {
           {video && (
             <div className="video-fields">
               <label className="field">
-                平台
+                {t("平台", "Platform")}
                 <select
                   value={platform}
                   disabled={!!extracted && extracted.platform !== "其他平台"}
                   onChange={(e) => setPlatform(e.target.value as Platform)}
                 >
                   {PLATFORMS.map((p) => (
-                    <option key={p}>{p}</option>
+                    <option key={p} value={p}>{label(p)}</option>
                   ))}
                 </select>
               </label>
               <label className="field">
-                {platform === "B站" ? "UP 主" : "创作者"}
+                {platform === "B站" ? t("UP 主", "Creator") : t("创作者", "Creator")}
                 <input
                   value={creator}
                   maxLength={64}
                   onChange={(e) => setCreator(e.target.value)}
-                  placeholder="选填"
+                  placeholder={t("选填", "Optional")}
                 />
               </label>
             </div>
@@ -430,46 +434,46 @@ export function Recommend({ value }: { value: Draft }) {
           <div className={"more-fields" + (video ? " length-cover" : "")}>
             {video ? (
               <label className="field">
-                时长
+                {t("时长", "Length")}
                 <input
                   value={duration}
                   onChange={(e) => setDuration(e.target.value)}
-                  placeholder="08:30 或填分钟数"
+                  placeholder={t("08:30 或填分钟数", "08:30 or minutes")}
                   maxLength={12}
                 />
               </label>
             ) : (
               <>
                 <label className="field">
-                  类型
+                  {t("类型", "Category")}
                   <select value={kind} onChange={(e) => setKind(e.target.value as Kind)}>
                     {KINDS.filter((k) => k !== "自媒体").map((k) => (
-                      <option key={k}>{k}</option>
+                      <option key={k} value={k}>{label(k)}</option>
                     ))}
                   </select>
                 </label>
                 <label className="field">
-                  年份
+                  {t("年份", "Year")}
                   <input
                     type="number"
                     min={1880}
                     max={2100}
                     value={year}
                     onChange={(e) => setYear(e.target.value)}
-                    placeholder="选填"
+                    placeholder={t("选填", "Optional")}
                   />
                 </label>
               </>
             )}
             <div className="field">
-              <span>封面</span>
+              <span>{t("封面", "Cover")}</span>
               {cover || exact?.poster ? (
                 <div className="upload">
-                  <img alt="封面预览" src={exact?.poster || cover} />
+                  <img alt={t("封面预览", "Cover preview")} src={exact?.poster || cover} />
                   {exact?.poster ? (
-                    <span>已匹配</span>
+                    <span>{t("已匹配", "Matched")}</span>
                   ) : (
-                    <button type="button" aria-label="移除封面" onClick={() => setCover("")}>
+                    <button type="button" aria-label={t("移除封面", "Remove cover")} onClick={() => setCover("")}>
                       <X size={16} />
                     </button>
                   )}
@@ -477,7 +481,7 @@ export function Recommend({ value }: { value: Draft }) {
               ) : (
                 <button type="button" className="upload" onClick={() => imageRef.current?.click()}>
                   <ImagePlus size={17} />
-                  {uploading ? "处理中" : "选填"}
+                  {uploading ? t("处理中", "Loading") : t("选填", "Optional")}
                 </button>
               )}
               <input
@@ -493,7 +497,7 @@ export function Recommend({ value }: { value: Draft }) {
                   try {
                     setCover(await posterData(file))
                   } catch {
-                    setError("读取封面失败，请换用 JPG、PNG 或 WebP 图片。")
+                    setError(t("读取封面失败，请换用 JPG、PNG 或 WebP 图片。", "Couldn’t read the image. Try a JPG, PNG or WebP file."))
                   } finally {
                     setUploading(false)
                     e.target.value = ""
@@ -513,9 +517,9 @@ export function Recommend({ value }: { value: Draft }) {
         <label className="inline-field search-field">
           <Link2 size={18} />
           <input
-            aria-label="观看链接"
+            aria-label={t("观看链接", "Watch link")}
             maxLength={4096}
-            placeholder="观看链接（选填）"
+            placeholder={t("观看链接（选填）", "Watch link (optional)")}
             value={url}
             onChange={(e) => {
               setUrl(e.target.value)
@@ -527,14 +531,14 @@ export function Recommend({ value }: { value: Draft }) {
       <GroupSelector value={sharing} onChange={setSharing} />
       <div className="note-field">
         <div className="note-heading">
-          <label htmlFor="recommendation-note">推荐语</label>
+          <label htmlFor="recommendation-note">{t("推荐语", "Your note")}</label>
           <label className="checkbox">
             <input
               type="checkbox"
               checked={publishNote}
               onChange={(e) => setPublishNote(e.target.checked)}
             />
-            在公开榜匿名展示
+            {t("在公开榜匿名展示", "Show anonymously in Public")}
           </label>
         </div>
         <div className="field">
@@ -542,7 +546,7 @@ export function Recommend({ value }: { value: Draft }) {
             id="recommendation-note"
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            placeholder="哪一点最打动你？（选填）"
+            placeholder={t("哪一点最打动你？（选填）", "What makes it worth watching? (optional)")}
             rows={2}
             maxLength={260}
           />
@@ -551,23 +555,23 @@ export function Recommend({ value }: { value: Draft }) {
       {publishable && (
         <label className="checkbox">
           <input type="checkbox" checked={publish} onChange={(e) => setPublish(e.target.checked)} />
-          允许在公开榜打开原视频
+          {t("允许在公开榜打开原视频", "Share the video link in Public")}
         </label>
       )}
       <label className="checkbox">
         <input type="checkbox" checked={watched} onChange={(e) => setWatched(e.target.checked)} />
-        我已经看过了
+        {t("我已经看过了", "I’ve already watched this")}
       </label>
       <p className="help privacy">
         <Globe2 size={15} />
         <span>
           {publishNote
-            ? "公开榜会原样展示推荐语，不显示你的昵称。请勿在正文里填写个人信息。"
-            : "公开榜不显示你的昵称和推荐语。"}
+            ? t("公开榜会原样展示推荐语，不显示你的昵称。请勿在正文里填写个人信息。", "Your note appears publicly without your name. Leave personal details out. ")
+            : t("公开榜不显示你的昵称和推荐语。", "Your name and note stay off the public list. ")}
           {sharing.scope === "all" || sharing.groups.length > 0
-            ? "收到这条推荐的群友能看到你的昵称和推荐语。"
-            : "这条推荐不会同步给群友。"}
-          {publishable && publish ? "公开链接会去掉分享参数。" : ""}
+            ? t("收到这条推荐的群友能看到你的昵称和推荐语。", "Groups you share with can see your name and note. ")
+            : t("这条推荐不会同步给群友。", "No groups will receive this pick. ")}
+          {publishable && publish ? t("公开链接会去掉分享参数。", "Public links omit tracking parameters.") : ""}
         </span>
       </p>
       {error && (
@@ -579,11 +583,11 @@ export function Recommend({ value }: { value: Draft }) {
         {pick && selected && (
           <button className="text-button danger-text" type="button" onClick={withdraw}>
             <Trash2 size={16} />
-            撤回
+            {t("撤回", "Remove")}
           </button>
         )}
         <button type="submit" className="btn dark" disabled={busy || uploading || !!pending}>
-          {busy ? "保存中…" : pick ? "保存修改" : "提交推荐"}
+          {busy ? t("保存中…", "Saving…") : pick ? t("保存修改", "Save changes") : t("提交推荐", "Share pick")}
         </button>
       </div>
     </form>

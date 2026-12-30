@@ -1,0 +1,94 @@
+[lang="en"] {
+  --display: "Inter", "Segoe UI", Arial, sans-serif;
+  font-family: "Inter", "Segoe UI", Arial, sans-serif;
+}
+.language-button {
+  min-height: 40px;
+  min-width: 38px;
+  gap: 5px;
+  font-size: .9rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.language-button:hover { color: #c43d25 }
+.head-content { gap: clamp(24px, 4.5vw, 74px) }
+.head-side { gap: clamp(12px, 1.55vw, 22px) }
+:lang(en).hero-text h1 { font-size: clamp(2rem, 3.48vw, 3.1rem); letter-spacing: -.055em }
+:lang(en).hero-text p { letter-spacing: 0; font-size: clamp(.85rem, 1.16vw, 1rem) }
+:lang(en).hero .flight { width: 5.5%; left: 44%; top: 14% }
+:lang(en).now-showing h1 { font-size: clamp(1.7rem, 3.2vw, 2.4rem) }
+:lang(en).navigation button { gap: 6px }
+:lang(en).login-btn { padding-inline: 16px }
+:lang(en).search-trigger span { white-space: nowrap }
+:lang(en).dialog .btn { white-space: normal; line-height: 1.25 }
+:lang(en).record-actions { flex-shrink: 0 }
+@media(max-width: 1230px) {
+  .head-content { gap: 2.8vw }
+  .navigation { gap: 2vw }
+  .search-trigger kbd { display: none }
+  .search-trigger { width: 154px }
+  :lang(en).hero .flight { display:none }
+}
+@media(max-width: 1030px) {
+  .search-trigger { width: 34px; height: 34px; border: none; background: none; padding: 0; color:var(--ink); justify-content:center }
+  .search-trigger span { display:none }
+  .account-name { display: none }
+}
+@media(max-width: 880px) {
+  .navigation button>svg:first-child { display:none }
+  :lang(en).hero-text p { max-width: 43vw }
+  :lang(en).hero-actions { gap: 8px }
+  :lang(en).hero-actions .btn { padding-inline: 11px }
+}
+@media(max-width: 780px) {
+  .language-button svg { display:none }
+  .navigation { gap: 1.7vw }
+}
+@media(max-width: 730px) {
+  .navigation button>svg:first-child { display:block }
+  .head-content { gap: 6px }
+  .head-side { gap: 10px }
+  :lang(en).hero-actions .btn { padding-inline: 9px }
+  :lang(en).hero-text h1 { font-size: 4.75vw }
+  :lang(en).home-feed .stats.live { display:none }
+  :lang(en).now-showing .hero-text h1 { font-size: 4.65vw }
+}
+@media(max-width: 600px) {
+  :lang(en).hero-text h1 { font-size: clamp(1.65rem, 7.55vw, 2.3rem); left: 0 }
+  :lang(en).hero-text p { max-width: none; padding-inline: 8px; font-size: clamp(.75rem, 3.36vw, .89rem) }
+  :lang(en).hero-actions .btn { padding-inline: 13px }
+  :lang(en).now-showing .hero-actions .btn { padding-inline: 8px }
+  :lang(en).now-showing .hero-actions svg { display:none }
+  :lang(en).feed-heading h2 { font-size: clamp(.98rem, 4.4vw, 1.33rem) }
+  :lang(en).feed-switch svg { display: none }
+  :lang(en).feed-switch { width: 144px }
+  :lang(en).feed-title { gap: 3px }
+  :lang(en).feed-heading h2 { gap: 5px }
+  :lang(en).btn { white-space:normal; line-height:1.25 }
+  :lang(en).record-actions { flex-wrap: wrap }
+}
+@media(max-width: 455px) {
+  .head-side { gap: 8px }
+  .language-button { font-size: .84rem; min-width: 36px }
+  .login-btn, :lang(en).login-btn { padding-inline: 12px; font-size: .84rem }
+  :lang(en).now-showing .hero-actions .btn { font-size: .75rem; padding-inline: 7px }
+  :lang(en).feed-heading .pop-art { display: none }
+}
+@media(max-width: 390px) {
+  .head-side { gap: 4px }
+  .brand { font-size: 1.12rem }
+  .brand img { width: 33px }
+  :lang(en).feed-switch { width: 127px }
+  :lang(en).feed-switch span { font-size: .8rem }
+  :lang(en).now-showing .hero-actions .btn { padding-inline: 5px; font-size: .71rem }
+}
+@media(max-width: 355px) {
+  .head-side { gap: 1px }
+  .brand { font-size: .96rem; gap: 3px }
+  .brand img { width: 28px }
+  .login-btn, :lang(en).login-btn { padding-inline: 8px; font-size: .77rem }
+  :lang(en).feed-switch { width: 115px }
+  :lang(en).hero-actions .btn { padding-inline: 9px }
+  :lang(en).feed-heading h2 { font-size: .9rem }
+  :lang(en).now-showing .friends { width: 38% }
+}

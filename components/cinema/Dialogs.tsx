@@ -1,3 +1,5 @@
+import { useLocale, countOf } from "./locale"
+import { searchable } from "./locale"
 import { useEffect, useRef, useState } from "react"
 import {
   ArrowLeft,
@@ -25,7 +27,7 @@ import {
 import { catalog, normalize } from "@/lib/shows"
 import { parseSource, splitShare } from "@/lib/video"
 import { Poster, Toast } from "./Artwork"
-import { errorText, showInfo, useCinema, type Modal } from "./store"
+import { errorText, useCinema, type Modal } from "./store"
 import { Recommend } from "./Recommend"
 import { Sharing } from "./Sharing"
 import { GroupInfo } from "./GroupInfo"
@@ -33,6 +35,7 @@ import { GroupInfo } from "./GroupInfo"
 type Kind<T extends Modal["type"]> = Extract<Modal, { type: T }>
 
 export function Dialogs() {
+  const { t } = useLocale()
   const { modal, close, busy, data } = useCinema()
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
@@ -60,7 +63,7 @@ export function Dialogs() {
       }}
     >
       <div className="sheet">
-        <button className="close" aria-label="关闭" onClick={close} disabled={busy}>
+        <button className="close" aria-label={t("关闭", "Close")} onClick={close} disabled={busy}>
           <X size={20} />
         </button>
         {modal.type === "auth" && <Auth value={modal} />}
@@ -74,7 +77,7 @@ export function Dialogs() {
           (group ? (
             <GroupInfo club={group} manage={modal.type === "manage"} />
           ) : (
-            <h2 id="dialog-title">你已不在这个群组</h2>
+            <h2 id="dialog-title">{t("你已不在这个群组", "You’re no longer in this group")}</h2>
           ))}
         {modal.type === "detail" && <Details key={modal.show.id} value={modal} />}
         {modal.type === "recommend" && <Recommend value={modal} />}
@@ -88,6 +91,7 @@ export function Dialogs() {
 }
 
 function Auth({ value }: { value: Kind<"auth"> }) {
+  const { t, feedback } = useLocale()
   const { busy, afterLogin, update, message } = useCinema()
   const [signup, setSignup] = useState(!!value.signup)
   const [visible, setVisible] = useState(false)
@@ -103,32 +107,32 @@ function Auth({ value }: { value: Kind<"auth"> }) {
         try {
           await update(signup ? "register" : "login", { name, password })
           afterLogin()
-          message(signup ? "注册成功，欢迎来到同频放映室！" : "欢迎回来，" + name)
+          message(signup ? t("注册成功，欢迎来到同频放映室！", "Welcome to Pickwave!") : t("欢迎回来，", "Welcome back, ") + name)
         } catch (err) {
-          setError(errorText(err))
+          setError(feedback(errorText(err)))
         }
       }}
     >
       <div className="auth-intro">
         <img width="65" height="61" src="/favicon.svg" alt="" />
-        <h2 id="dialog-title">{signup ? "注册账号" : "登录同频放映室"}</h2>
-        <p>{value.reason || (signup ? "取个昵称，和朋友一起攒节目单。" : "欢迎回来，今天想看点什么？")}</p>
+        <h2 id="dialog-title">{signup ? t("注册账号", "Sign up") : t("登录同频放映室", "Sign in to Pickwave")}</h2>
+        <p>{value.reason || (signup ? t("取个昵称，和朋友一起攒节目单。", "Pick a username and start sharing with friends.") : t("欢迎回来，今天想看点什么？", "Welcome back! What shall we watch?"))}</p>
       </div>
       <label className="field">
-        昵称
+        {t("昵称", "Username")}
         <input
           required
           data-focus
           value={name}
           onChange={(e) => setName(e.target.value)}
           autoComplete="username"
-          placeholder={signup ? "2–18 个字符，用作登录名" : "请输入昵称"}
+          placeholder={signup ? t("2–18 个字符，用作登录名", "2–18 characters, no spaces") : t("请输入昵称", "Enter your username")}
           maxLength={18}
           minLength={2}
         />
       </label>
       <label className="field">
-        密码
+        {t("密码", "Password")}
         <span className="inline-field">
           <input
             type={visible ? "text" : "password"}
@@ -138,11 +142,11 @@ function Auth({ value }: { value: Kind<"auth"> }) {
             required
             minLength={8}
             maxLength={128}
-            placeholder={signup ? "至少 8 个字符" : "请输入密码"}
+            placeholder={signup ? t("至少 8 个字符", "At least 8 characters") : t("请输入密码", "Enter your password")}
           />
           <button
             type="button"
-            aria-label={visible ? "隐藏密码" : "显示密码"}
+            aria-label={visible ? t("隐藏密码", "Hide password") : t("显示密码", "Show password")}
             onClick={() => setVisible(!visible)}
           >
             {visible ? <EyeOff size={19} /> : <Eye size={19} />}
@@ -155,10 +159,10 @@ function Auth({ value }: { value: Kind<"auth"> }) {
         </p>
       )}
       <button className="btn dark stretch" disabled={busy}>
-        {busy ? "请稍候…" : signup ? "注册并登录" : "登录"}
+        {busy ? t("请稍候…", "Please wait…") : signup ? t("注册并登录", "Create account") : t("登录", "Sign in")}
       </button>
       <p className="switch">
-        {signup ? "已经有账号？" : "还没有账号？"}
+        {signup ? t("已经有账号？", "Already have an account? ") : t("还没有账号？", "New to Pickwave? ")}
         <button
           type="button"
           onClick={() => {
@@ -166,7 +170,7 @@ function Auth({ value }: { value: Kind<"auth"> }) {
             setError("")
           }}
         >
-          {signup ? "直接登录" : "注册账号"}
+          {signup ? t("直接登录", "Sign in") : t("注册账号", "Sign up")}
         </button>
       </p>
     </form>
@@ -174,20 +178,21 @@ function Auth({ value }: { value: Kind<"auth"> }) {
 }
 
 function Profile() {
+  const { t, en, feedback } = useLocale()
   const { update, data, go, open, busy, message } = useCinema()
   return (
     <div className="stack">
       <h2 id="dialog-title">{data.user?.name}</h2>
       <p>
-        加入了 {data.clubs.length} 个群组，推荐了 {data.picks.length} 个节目。
+        {en ? countOf(data.clubs.length, "group") + " · " + countOf(data.picks.length, "pick") : <>加入了 {data.clubs.length} 个群组，推荐了 {data.picks.length} 个节目。</>}
       </p>
       <button className="btn vanilla" onClick={() => go("mine")}>
         <Bookmark size={18} />
-        节目管理
+        {t("节目管理", "My library")}
       </button>
       <button className="btn vanilla" onClick={() => open({ type: "join" })}>
         <Ticket size={18} />
-        用邀请码加入群组
+        {t("用邀请码加入群组", "Join with a code")}
       </button>
       <button
         className="btn soft"
@@ -196,60 +201,60 @@ function Profile() {
           try {
             await update("logout")
             go("home")
-            message("已退出登录")
+            message(t("已退出登录", "Signed out"))
           } catch (err) {
-            message(errorText(err))
+            message(feedback(errorText(err)))
           }
         }}
       >
         <LogOut size={17} />
-        退出登录
+        {t("退出登录", "Sign out")}
       </button>
     </div>
   )
 }
 
 function Rules() {
+  const { t } = useLocale()
   return (
     <div className="stack rules-text">
       <h2 id="dialog-title">
         <CircleHelp size={23} />
-        节目单怎么来的？
+        {t("节目单怎么来的？", "How do lists work?")}
       </h2>
       <section>
-        <h3>全站的公约数</h3>
+        <h3>{t("全站的公约数", "Community picks")}</h3>
         <p>
-          公开榜显示推荐人数和匿名推荐语，不显示推荐人的昵称或群组。点开节目就能读到全部公开推荐语。每人每个节目只算一票，分享到多个群也一样。选「全员推荐」可以只看所有参与推荐的人都选了的节目。
+          {t("公开榜显示推荐人数和匿名推荐语，不显示推荐人的昵称或群组。点开节目就能读到全部公开推荐语。每人每个节目只算一票，分享到多个群也一样。选「全员推荐」可以只看所有参与推荐的人都选了的节目。", "The public list shows votes and anonymous notes. Names and groups stay private. Open a pick to read all public notes. Each person gets one vote per title, even if they share it in several groups. Choose “Unanimous” to see picks recommended by every contributor.")}
         </p>
       </section>
       <section>
-        <h3>群组里的私藏</h3>
+        <h3>{t("群组里的私藏", "Sharing with groups")}</h3>
         <p>
-          新推荐默认同步到所有群组，包括以后加入或创建的群组。选「指定群组」可以只分享给部分群。到「节目管理
-          → 我推荐的」点带群组图标的按钮，就能修改同步范围。群组内默认显示推荐人的昵称和推荐语。想把推荐语只留给群友，在编辑推荐时取消勾选「在公开榜匿名展示」即可。
+          {t("新推荐默认同步到所有群组，包括以后加入或创建的群组。选「指定群组」可以只分享给部分群。到「节目管理 → 我推荐的」点带群组图标的按钮，就能修改同步范围。群组内默认显示推荐人的昵称和推荐语。想把推荐语只留给群友，在编辑推荐时取消勾选「在公开榜匿名展示」即可。", "By default, a pick goes to all your groups, including ones you join later. Choose “Selected” to limit it to specific groups. To change this later, go to My library → My picks and select the group icon. Group members can see your name and note. Turn off “Show anonymously in Public” to keep the note in your groups.")}
         </p>
       </section>
       <section>
-        <h3>分享有趣内容</h3>
+        <h3>{t("分享有趣内容", "Share a discovery")}</h3>
         <p>
-          粘贴 B 站链接、BV 号或整段分享文案，识别后可以修改标题和 UP 主。同一视频合并统计，不同分 P
-          各算一个。其他平台也能手填标题和作者。
+          {t("粘贴 B 站链接、BV 号或整段分享文案，识别后可以修改标题和 UP 主。同一视频合并统计，不同分 P 各算一个。其他平台也能手填标题和作者。", "Paste a Bilibili link, BV ID or share message. You can edit the title and creator before sharing. We count each part of a multi-part video separately. For other platforms, you can enter the details yourself.")}
         </p>
       </section>
       <section>
-        <h3>放映厅的私域节目单</h3>
+        <h3>{t("放映厅的私域节目单", "Your private feed")}</h3>
         <p>
-          首页默认打开「私域」，合并群友推荐，去重、跳过已看，并优先展示多个群都推荐的节目。切到「广场」可看全站推荐。「节目管理」里能修改推荐、整理想看和看过的记录。
+          {t("首页默认打开「私域」，合并群友推荐，去重、跳过已看，并优先展示多个群都推荐的节目。切到「广场」可看全站推荐。「节目管理」里能修改推荐、整理想看和看过的记录。", "Home opens in Private. We combine your groups’ picks, remove duplicates and skip anything you’ve watched. Picks shared by more groups come first. Switch to Public to explore everyone’s picks. Manage your recommendations, watchlist and viewing history in My library.")}
         </p>
       </section>
       <p className="help">
-        公约数节目单从空白开始。只有提交推荐才会计票，浏览、加入「想看」或标记「看过」都不会让节目上榜。
+        {t("公约数节目单从空白开始。只有提交推荐才会计票，浏览、加入「想看」或标记「看过」都不会让节目上榜。", "The public list starts empty. Only recommendations count as votes. Viewing, saving or marking something as watched won’t add it to the list.")}
       </p>
     </div>
   )
 }
 
 function Find({ initial }: { initial: Kind<"search"> }) {
+  const { t, en, showInfo } = useLocale()
   const { all, data, open, recommend, club, view } = useCinema()
   const [query, setQuery] = useState(initial.query || "")
   const resultsRef = useRef<HTMLDivElement>(null)
@@ -269,18 +274,18 @@ function Find({ initial }: { initial: Kind<"search"> }) {
     .filter((p) =>
       link
         ? matchingIds.has(p.id) || (p.publicUrl && parseSource(p.publicUrl)?.identity === link.identity)
-        : normalize([p.title, p.platform, p.creator, p.kind].join(" ")).includes(key),
+        : normalize(searchable(p)).includes(key),
     )
     .sort((a, b) => b.votes - a.votes)
   return (
     <div className="stack">
-      <h2 id="dialog-title">搜索节目</h2>
+      <h2 id="dialog-title">{t("搜索节目", "Search picks")}</h2>
       <label className="inline-field search-field">
         <Search size={19} />
         <input
           data-focus
-          aria-label="搜索节目、UP 主或平台"
-          placeholder="搜标题、UP 主、平台，或粘贴视频链接"
+          aria-label={t("搜索节目、UP 主或平台", "Search by title, creator or platform")}
+          placeholder={t("搜标题、UP 主、平台，或粘贴视频链接", "Search titles or creators, or paste a link")}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
@@ -289,11 +294,11 @@ function Find({ initial }: { initial: Kind<"search"> }) {
         <p className="help">
           {results.length
             ? query
-              ? "找到 " + results.length + " 个节目"
-              : "全部节目"
+              ? en ? countOf(results.length, "result") : "找到 " + results.length + " 个节目"
+              : t("全部节目", "All titles")
             : link
-              ? "可以直接用这个链接添加推荐。"
-              : "没有找到相关节目，你可以自己添加。"}
+              ? t("可以直接用这个链接添加推荐。", "Share this link as a new pick.")
+              : t("没有找到相关节目，你可以自己添加。", "No matches. You can add your own pick.")}
         </p>
         {results.map((s) => (
           <button
@@ -313,19 +318,20 @@ function Find({ initial }: { initial: Kind<"search"> }) {
               <b>{s.title}</b>
               <small>{showInfo(s)}</small>
             </span>
-            {s.votes > 0 && <small>{s.votes} 人推荐</small>}
+            {s.votes > 0 && <small>{en ? countOf(s.votes, "vote") : s.votes + " 人推荐"}</small>}
           </button>
         ))}
       </div>
       <button className="btn dark" onClick={() => recommend(undefined, query)}>
         <Plus size={17} />
-        {link ? "用链接推荐" : "添加推荐"}
+        {link ? t("用链接推荐", "Use this link") : t("添加推荐", "Add a pick")}
       </button>
     </div>
   )
 }
 
 function GroupForm({ create, initial = "" }: { create: boolean; initial?: string }) {
+  const { t, en, feedback } = useLocale()
   const [input, setInput] = useState(initial)
   const [error, setError] = useState("")
   const { update, go, open, message, busy, data } = useCinema()
@@ -343,34 +349,34 @@ function GroupForm({ create, initial = "" }: { create: boolean; initial?: string
           )
           go("groups", result.id)
           if (create && result.id) open({ type: "invite", group: result.id })
-          else message("已加入群组，看看群友都推荐了什么吧")
+          else message(t("已加入群组，看看群友都推荐了什么吧", "You’re in! See what the group recommends."))
         } catch (err) {
-          setError(errorText(err))
+          setError(feedback(errorText(err)))
         }
       }}
     >
-      <h2 id="dialog-title">{create ? "创建群组" : "加入群组"}</h2>
+      <h2 id="dialog-title">{create ? t("创建群组", "Create group") : t("加入群组", "Join group")}</h2>
       <p>
         {create
-          ? "建群后会生成专属邀请码，分享给朋友就能一起攒节目单。"
-          : "输入群友给你的 8 位邀请码，字母不分大小写。"}
+          ? t("建群后会生成专属邀请码，分享给朋友就能一起攒节目单。", "Create a group to get an invite code you can share with friends.")
+          : t("输入群友给你的 8 位邀请码，字母不分大小写。", "Enter the 8-character code from a friend. Uppercase and lowercase both work.")}
       </p>
       {automatic > 0 && (
         <p className="sync-notice">
           <UsersRound size={17} />
           <span>
-            {create ? "创建" : "加入"}后，你设为「所有群组」的 {automatic} 条推荐和推荐语将同步到这个群。
+            {en ? "This group will see your " + countOf(automatic, "pick") + " shared with all groups, including your notes." : <>{create ? "创建" : "加入"}后，你设为「所有群组」的 {automatic} 条推荐和推荐语将同步到这个群。</>}
           </span>
         </p>
       )}
       <label className="field">
-        {create ? "群组名称" : "邀请码"}
+        {create ? t("群组名称", "Group name") : t("邀请码", "Invite code")}
         <input
           data-focus
           required
           className={create ? "" : "code-input"}
           maxLength={create ? 30 : 12}
-          placeholder={create ? "例如，春节客厅放映队" : "XXXX XXXX"}
+          placeholder={create ? t("例如，春节客厅放映队", "e.g. Friday Movie Club") : "XXXX XXXX"}
           value={input}
           onChange={(e) => setInput(create ? e.target.value : e.target.value.toUpperCase())}
         />
@@ -381,11 +387,11 @@ function GroupForm({ create, initial = "" }: { create: boolean; initial?: string
         </p>
       )}
       <button className="btn dark" disabled={busy}>
-        {create ? "创建群组" : "加入群组"}
+        {create ? t("创建群组", "Create group") : t("加入群组", "Join group")}
       </button>
       <p className="switch">
         <button type="button" onClick={() => open({ type: create ? "join" : "create" })}>
-          {create ? "我有邀请码，加入已有群组" : "没有邀请码？自己建一个"}
+          {create ? t("我有邀请码，加入已有群组", "Have a code? Join a group") : t("没有邀请码？自己建一个", "No code? Create a group")}
         </button>
       </p>
     </form>
@@ -393,6 +399,7 @@ function GroupForm({ create, initial = "" }: { create: boolean; initial?: string
 }
 
 function Details({ value }: { value: Kind<"detail"> }) {
+  const { t, en, label, showInfo } = useLocale()
   const { all, data, library, mark, recommend, lottery, view, busy, open } = useCinema()
   const { show, pool, group } = value
   const entry = all.get(show.id) || show
@@ -424,13 +431,13 @@ function Details({ value }: { value: Kind<"detail"> }) {
           onClick={() => open({ type: "search", ...value.search })}
         >
           <ArrowLeft size={17} />
-          返回搜索结果
+          {t("返回搜索结果", "Back to results")}
         </button>
       )}
       {pool && (
         <div className="draw-win">
           <Dice5 size={20} />
-          今晚就看这个！
+          {t("今晚就看这个！", "Tonight’s pick!")}
         </div>
       )}
       <div className={"detail" + (video ? " detail-video" : "")}>
@@ -443,7 +450,7 @@ function Details({ value }: { value: Kind<"detail"> }) {
           {votes > 0 && (
             <span className="votes">
               <Heart size={16} fill="currentColor" />
-              {votes} 人推荐
+              {en ? countOf(votes, "vote") : votes + " 人推荐"}
             </span>
           )}
           {desc && <p className="synopsis">{desc}</p>}
@@ -453,10 +460,10 @@ function Details({ value }: { value: Kind<"detail"> }) {
         <a href={watch} className="btn watch-link" target="_blank" rel="noopener noreferrer">
           <Play size={17} fill="currentColor" />
           {entry.platform === "B站"
-            ? "在 B 站观看"
+            ? t("在 B 站观看", "Watch on Bilibili")
             : entry.platform && entry.platform !== "其他平台"
-              ? "在" + entry.platform + "观看"
-              : "打开原视频"}
+              ? en ? "Watch on " + label(entry.platform) : "在" + entry.platform + "观看"
+              : t("打开原视频", "Watch original")}
           <ExternalLink size={15} />
         </a>
       )}
@@ -468,7 +475,7 @@ function Details({ value }: { value: Kind<"detail"> }) {
           onClick={() => mark(entry, "saved")}
         >
           <Bookmark fill={record?.saved ? "currentColor" : "none"} size={17} />
-          {record?.saved ? "已想看" : "想看"}
+          {record?.saved ? t("已想看", "Saved") : t("想看", "Watchlist")}
         </button>
         <button
           className="btn vanilla"
@@ -477,19 +484,19 @@ function Details({ value }: { value: Kind<"detail"> }) {
           onClick={() => mark(entry, "watched")}
         >
           {record?.watched ? <Check size={17} /> : <Eye size={17} />}
-          {record?.watched ? "已看过" : "看过"}
+          {record?.watched ? t("已看过", "Watched") : t("看过", "Watched")}
         </button>
         <button className="btn dark" onClick={() => recommend(entry)}>
           {pick ? <Pencil size={16} /> : <Plus size={18} />}
-          {pick ? "编辑推荐" : "我也推荐"}
+          {pick ? t("编辑推荐", "Edit pick") : t("我也推荐", "Recommend too")}
         </button>
       </div>
       {!!publicNotes?.length && (
         <div className="notes public-notes">
           <h3>
             <Quote size={18} />
-            匿名推荐语
-            <small>{publicNotes.length} 条</small>
+            {t("匿名推荐语", "Anonymous notes")}
+            <small>{publicNotes.length}{!en && " 条"}</small>
           </h3>
           {publicNotes.map((text, i) => (
             <section key={i}>
@@ -502,16 +509,16 @@ function Details({ value }: { value: Kind<"detail"> }) {
         <div className="notes">
           <h3>
             <UsersRound size={18} />
-            {groupList.join("、")}
+            {groupList.join(t("、", ", "))}
           </h3>
           {notes.map((s) => (
             <section key={s.name}>
               <strong>{s.name}</strong>
-              <p>{s.note || "推荐了这个节目"}</p>
+              <p>{s.note || t("推荐了这个节目", "Recommended this pick")}</p>
               {s.url && s.url !== watch && (
                 <a href={s.url} rel="noopener noreferrer" target="_blank">
                   <Link2 size={14} />
-                  观看链接
+                  {t("观看链接", "Watch link")}
                 </a>
               )}
             </section>
@@ -520,12 +527,12 @@ function Details({ value }: { value: Kind<"detail"> }) {
       )}
       {personal && !notes.length && pick && (pick.note || pick.url) && (
         <div className="notes">
-          <h3>我的推荐</h3>
+          <h3>{t("我的推荐", "My recommendation")}</h3>
           <p>{pick.note}</p>
           {pick.url && pick.url !== watch && (
             <a href={pick.url} rel="noopener noreferrer" target="_blank">
               <Link2 size={14} />
-              观看链接
+              {t("观看链接", "Watch link")}
             </a>
           )}
         </div>
@@ -533,17 +540,18 @@ function Details({ value }: { value: Kind<"detail"> }) {
       {pool && (
         <button className="btn soft" disabled={!enabled} onClick={() => lottery(pool, show.id, group)}>
           <Dice5 size={17} />
-          {enabled ? "再抽一个" : "没有其他未看的节目了"}
+          {enabled ? t("再抽一个", "Pick again") : t("没有其他未看的节目了", "No more unwatched picks")}
         </button>
       )}
       {!pool && !groupList.length && !publicNotes?.length && !pick && !desc && (
-        <p className="help">点击「我也推荐」，把这个节目分享给群友。</p>
+        <p className="help">{t("点击「我也推荐」，把这个节目分享给群友。", "Choose “Recommend too” to share this with your groups.")}</p>
       )}
     </div>
   )
 }
 
 function ExportSheet({ value }: { value: Kind<"export"> }) {
+  const { t, en, showInfo } = useLocale()
   const { message } = useCinema()
   const ref = useRef<HTMLTextAreaElement>(null)
   const [withLinks, setWithLinks] = useState(false)
@@ -553,9 +561,9 @@ function ExportSheet({ value }: { value: Kind<"export"> }) {
       (s, i) =>
         i +
         1 +
-        ". 《" +
+        t(". 《", ". ") +
         s.title +
-        "》  " +
+        t("》  ", "  ") +
         showInfo(s) +
         (withLinks && s.publicUrl ? "\n" + s.publicUrl : ""),
     ),
@@ -563,33 +571,33 @@ function ExportSheet({ value }: { value: Kind<"export"> }) {
   async function copy() {
     try {
       await navigator.clipboard.writeText(text)
-      message("已复制 " + value.items.length + " 个节目")
+      message(en ? "Copied " + countOf(value.items.length, "pick") : "已复制 " + value.items.length + " 个节目")
     } catch {
       ref.current?.select()
-      message("节目单已选中，请手动复制")
+      message(t("节目单已选中，请手动复制", "List selected. Copy it manually."))
     }
   }
   function download() {
     const a = document.createElement("a")
     const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }))
     a.href = url
-    a.download = "同频放映室-节目单.txt"
+    a.download = t("同频放映室-节目单.txt", "Pickwave-watchlist.txt")
     a.click()
     setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
   return (
     <div className="stack">
-      <h2 id="dialog-title">复制节目单</h2>
-      <p className="help">按当前顺序整理了 {value.items.length} 个节目，不包含推荐语和群内私密链接。</p>
+      <h2 id="dialog-title">{t("复制节目单", "Copy list")}</h2>
+      <p className="help">{en ? countOf(value.items.length, "pick") + " in the current order. Notes and private group links are excluded." : <>按当前顺序整理了 {value.items.length} 个节目，不包含推荐语和群内私密链接。</>}</p>
       {value.items.some((s) => s.publicUrl) && (
         <label className="checkbox">
           <input type="checkbox" checked={withLinks} onChange={(e) => setWithLinks(e.target.checked)} />
-          附上已公开的视频链接
+          {t("附上已公开的视频链接", "Include public video links")}
         </label>
       )}
       <label className="field">
         <textarea
-          aria-label="节目单内容"
+          aria-label={t("节目单内容", "List contents")}
           readOnly
           value={text}
           rows={Math.min(value.items.length + 2, 9)}
@@ -599,11 +607,11 @@ function ExportSheet({ value }: { value: Kind<"export"> }) {
       <div className="actions">
         <button className="btn vanilla" onClick={download}>
           <Download size={17} />
-          下载文本
+          {t("下载文本", "Download TXT")}
         </button>
         <button className="btn dark" onClick={copy}>
           <Copy size={17} />
-          复制节目单
+          {t("复制节目单", "Copy list")}
         </button>
       </div>
     </div>
@@ -611,6 +619,7 @@ function ExportSheet({ value }: { value: Kind<"export"> }) {
 }
 
 function Confirm({ value }: { value: Kind<"confirm"> }) {
+  const { t } = useLocale()
   const [error, setError] = useState("")
   const { close, busy } = useCinema()
   return (
@@ -624,7 +633,7 @@ function Confirm({ value }: { value: Kind<"confirm"> }) {
       )}
       <div className="actions">
         <button className="btn soft" data-focus onClick={close} disabled={busy}>
-          取消
+          {t("取消", "Cancel")}
         </button>
         <button
           className="btn danger"
