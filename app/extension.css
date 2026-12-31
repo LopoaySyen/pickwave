@@ -1,0 +1,50 @@
+.extension-notice {
+  display:flex; align-items:center; gap:12px; margin-top:15px; padding:0 10px 0 18px;
+  background:#fff5d6; border:1px dashed #d5ad54; border-radius:15px;
+}
+.extension-notice + .home-feed {margin-top:24px}
+.extension-intro {flex:1; min-width:0; min-height:48px; gap:12px; text-align:left; font-size:.92rem}
+.extension-intro > svg {flex:none; transform:rotate(-12deg)}
+.extension-intro strong,.extension-intro b {white-space:nowrap}
+.extension-intro span {font-weight:450; color:#60533c; padding:9px 0}
+.extension-intro b {display:flex; align-items:center; gap:5px; margin-left:auto; font-size:.88rem}
+.extension-intro:hover b,.source-links button:hover {
+  text-decoration:underline 2px var(--red); text-underline-offset:4px;
+}
+.extension-dismiss {width:32px; height:32px; border-radius:50%; color:#65583f}
+.extension-dismiss:hover {background:#ffe498; color:var(--ink)}
+.source-links button {min-height:34px; font-weight:600; gap:6px; color:#625e55}
+.d-extension {width:min(500px,calc(100% - 24px))}
+.extension-guide {gap:15px}
+.extension-guide .btn {display:flex; align-items:center; justify-content:center; text-decoration:none}
+.extension-guide ol {display:grid; gap:12px; list-style:none; padding:0; margin:0; counter-reset:step}
+.extension-guide li {position:relative; padding-left:34px; color:#484237; line-height:1.65; font-size:.92rem}
+.extension-guide li::before {
+  content:counter(step); counter-increment:step; position:absolute; left:0; top:0;
+  display:grid; place-items:center; width:22px; height:22px; transform:rotate(-6deg);
+  border:1.5px solid var(--ink); border-radius:8px; background:var(--gold); color:var(--ink); font-weight:800;
+}
+.extension-guide code {font-size:.9em; color:var(--ink); overflow-wrap:anywhere; user-select:all}
+.extension-address {
+  display:flex; align-items:center; gap:8px; justify-content:space-between; margin-top:9px;
+  padding:6px 10px; border-radius:11px; border:1px solid var(--line); background:var(--faint);
+}
+.extension-address button {flex:none; min-height:31px; gap:5px; font-weight:650; font-size:.86rem}
+.extension-address button:hover {text-decoration:underline}
+@media(max-width:825px) {
+  .extension-intro span {display:none}
+  .extension-notice {padding-inline:12px 5px; gap:6px}
+  .extension-intro {min-height:43px; gap:7px; font-size:.88rem}
+  .extension-intro b {font-size:.81rem}
+  .site-foot {flex-wrap:wrap}
+  .source-links {order:1; width:100%; flex-wrap:wrap; gap:4px 10px}
+}
+@media(max-width:440px) {
+  .extension-notice + .home-feed {margin-top:18px}
+  .extension-guide .btn {font-size:.87rem; padding-inline:8px}
+  .extension-address {flex-wrap:wrap; gap:0 8px}
+}
+@media(max-width:355px) {
+  .extension-intro b svg,.source-links::before {display:none}
+  .extension-intro:lang(en) {font-size:.79rem}
+}

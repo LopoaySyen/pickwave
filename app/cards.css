@@ -120,8 +120,11 @@
 .wall .show-card:hover .poster {transform:scale(1.025)}
 @media (hover:hover) and (pointer:fine) {
   .wall .show-card:hover {transform:translateY(-3px)}
-  .wall .save-flag[aria-pressed=false] {opacity:0;transition:opacity .16s}
-  .wall .show-card:is(:hover,:focus-within) .save-flag {opacity:1}
+  .cards:is(.wall,.grid) .save-flag[aria-pressed=false] {transition:opacity .16s}
+  .cards:is(.wall,.grid) .show-card:not(:hover) .save-flag[aria-pressed=false]:not(:focus-visible) {
+    opacity:0;
+    pointer-events:none;
+  }
 }
 
 /* Keep the same badges when changing views, including short filtered lists. */

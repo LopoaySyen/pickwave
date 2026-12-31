@@ -14,11 +14,13 @@ async function languageFor({ searchParams }: Props) {
 }
 
 export async function generateMetadata(props: Props) {
+  const robots = "noindex, nofollow"
   if ((await languageFor(props)) === "en") return {
+    robots,
     title: "Pickwave · What’s on tonight?",
     description: "See what your friends recommend, from creator videos to films and series. Pickwave combines your groups’ picks and skips what you’ve watched.",
   }
-  return {}
+  return { robots }
 }
 
 export default async function Home(props: Props) {

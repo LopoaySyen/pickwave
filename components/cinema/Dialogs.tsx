@@ -30,7 +30,7 @@ import { errorText, useCinema, type Modal } from "./store"
 import { Recommend } from "./Recommend"
 import { Sharing } from "./Sharing"
 import { GroupInfo } from "./GroupInfo"
-import { AutoWatchSwitch } from "./WatchHistory"
+import { ExtensionGuide } from "./Extension"
 
 type Kind<T extends Modal["type"]> = Extract<Modal, { type: T }>
 
@@ -70,6 +70,7 @@ export function Dialogs() {
         {modal.type === "profile" && <Profile />}
         {modal.type === "search" && <Find initial={modal} />}
         {modal.type === "rules" && <Rules />}
+        {modal.type === "extension" && <ExtensionGuide />}
         {(modal.type === "create" || modal.type === "join") && (
           <GroupForm create={modal.type === "create"} initial={modal.type === "join" ? modal.code : ""} />
         )}
@@ -504,7 +505,6 @@ function Details({ value }: { value: Kind<"detail"> }) {
           <ExternalLink size={15} />
         </a>
       )}
-      {data.user && watch && !infoOnly && <AutoWatchSwitch />}
       {(!watch || infoOnly) && (
         <a href={searchUrl} className="btn watch-link" target="_blank" rel="noopener noreferrer"
           title={t("在必应搜索观看方式", "Search Bing for where to watch")}>

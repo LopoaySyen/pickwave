@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react"
-import { Clapperboard, CodeXml, Languages, ListChecks, Search, UsersRound } from "lucide-react"
+import { Clapperboard, CodeXml, Languages, ListChecks, Puzzle, Search, UsersRound } from "lucide-react"
 import { Locale, locales, localizedEntries } from "./locale"
 import type { Board } from "@/lib/shows"
 import { Context, errorText, type CinemaStore, type Modal, type Result, type View } from "./store"
@@ -367,7 +367,10 @@ export default function Cinema({ initial, language }: { initial: Board; language
           <img src="/favicon.svg" width="26" height="25" alt="" />
           <span className="footer-brand">{en ? "Pickwave" : <>同频放映室 <small lang="en">Pickwave</small></>}</span>
         </span>
-        <nav className="source-links" aria-label={t("源码与许可", "Source and license")}>
+        <nav className="source-links" aria-label={t("扩展、源码与许可", "Extension, source and license")}>
+          <button onClick={() => open({ type: "extension" })}>
+            <Puzzle size={16} fill="var(--gold)" aria-hidden="true" />{t("浏览器扩展", "Extension")}
+          </button>
           <a href={repository} target="_blank" rel="noopener noreferrer">
             <CodeXml size={17} aria-hidden="true" />{t("GitHub 源码", "GitHub")}
           </a>

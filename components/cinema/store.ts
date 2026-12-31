@@ -6,7 +6,7 @@ export type Tab = "home" | "square" | "groups" | "mine"
 export type View = { tab: Tab; group?: string }
 export type Modal =
   | { type: "auth"; signup?: boolean; reason?: string }
-  | { type: "rules" | "profile" | "create" }
+  | { type: "rules" | "profile" | "create" | "extension" }
   | { type: "search"; query?: string; scroll?: number }
   | { type: "join"; code?: string }
   | { type: "invite" | "manage"; group: string }

@@ -1,4 +1,5 @@
 import { useLocale, countOf } from "./locale"
+import { ExtensionNotice } from "./Extension"
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import {
   ArrowDownWideNarrow,
@@ -511,6 +512,7 @@ export function Home() {
           />
         </svg>
       </section>
+      <ExtensionNotice />
       <section className="billboard home-feed">
         <div className="section-top feed-heading">
           <div className="feed-title">

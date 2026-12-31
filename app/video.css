@@ -21,8 +21,7 @@
 .video-groups {display:block; color:#807a70; font-weight:450; margin-top:6px}
 .creator-line {display:flex; align-items:center; min-width:0; gap:8px}
 .creator-line>span:last-child:not(.cover-platform) {white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0}
-.cards.rows .video-card .art-frame {width:clamp(132px,13vw,174px)}
-.rows .video-card .card-copy {flex:1}
+.rows .video-card .art-frame {width:100%}
 .rows .video-meta {justify-content:flex-start; gap:14px}
 .rows .video-card .row-extra:empty {display:none}
 .compact.count-1 .video-card .art-frame {width:32%; max-width:295px}
@@ -181,6 +180,7 @@
   .video-grid .video-card .video-meta {gap:4px}
 }
 @media(max-width:380px) {
+  .rows .video-meta .votes span {display:none}
   .grid:not(.compact) .video-card .card-copy h3 {font-size:.91rem}
   .parse-link svg {display:none}
   .grid:not(.compact) .handmade-video b {font-size:.78rem}

@@ -4,7 +4,6 @@
 .toast .undo-watch:hover {color:white}
 .auto-watch {white-space:normal; text-align:left; font-weight:500}
 .auto-watch span {flex:none}
-.d-detail .auto-watch {align-self:center; min-height:30px; margin:-9px 0; font-size:.84rem}
 .watch-tools {display:flex; align-items:center; justify-content:space-between; gap:8px 15px; flex-wrap:wrap; margin:-9px 0 20px}
 .selection-launch {
   display:inline-flex; flex:none; min-height:35px; padding:5px 12px; gap:6px;
