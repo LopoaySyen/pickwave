@@ -26,6 +26,8 @@
 
 Open **Private** to see your groups’ picks in one place. Three friends in two groups recommended *A slow train to the sea*. You see one card. Open it to read what each friend had to say.
 
+**Hide watched** is on by default in Private. Turn it off to revisit a pick, or choose **Show watched** when you're all caught up. Your browser remembers this setting separately for Private and Public.
+
 Only got a quarter of an hour? Pick a category, set a 15-minute limit and sort by the number of recommendations. Still undecided? Hit **Surprise me**. Tap **Pick again** to roll the die and give the card a little shake before the next pick appears.
 
 <h2 align="center">Send a good find to the right crowd</h2>

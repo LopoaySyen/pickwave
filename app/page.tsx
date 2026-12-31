@@ -18,7 +18,7 @@ export async function generateMetadata(props: Props) {
   if ((await languageFor(props)) === "en") return {
     robots,
     title: "Pickwave · What’s on tonight?",
-    description: "See what your friends recommend, from creator videos to films and series. Pickwave combines your groups’ picks and skips what you’ve watched.",
+    description: "See what your friends recommend, from creator videos to films and series. Pickwave combines your groups’ picks and lets you show or hide watched titles.",
   }
   return { robots }
 }

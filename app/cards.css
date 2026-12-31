@@ -222,7 +222,7 @@
   .home-feed .filters .categories {padding-right:25px;mask-image:linear-gradient(to right,#000 calc(100% - 24px),transparent)}
   .filters .arrange {position:static;gap:8px;flex-wrap:wrap}
   .filters .arrange .sort {padding-inline:9px}
-  .filters .runtime-summary {font-size:.8rem}
+  .filters .runtime-summary {font-size:.8rem;flex-basis:100%;order:-1}
   .filters .arrange .mode {display:flex;gap:1px;padding-left:7px}
   .filters .arrange .mode button {width:29px}
 }

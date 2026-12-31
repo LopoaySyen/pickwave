@@ -27,7 +27,7 @@ import { forClubs, joinStatus, KINDS, rankPicks, recommendedEntries, type Club, 
 import { printDuration } from "@/lib/video"
 import { Doodle, Empty, PickHeart, PopArt, Poster, FirstPick } from "./Artwork"
 import { useCinema } from "./store"
-import { useDuration } from "./Duration"
+import { RuntimeSummary, useDuration } from "./Duration"
 import { FilterMenu } from "./FilterMenu"
 import { useMasonry } from "./useMasonry"
 import { PlatformBadge } from "./PlatformBadge"
@@ -37,14 +37,19 @@ function useListing(items: Entry[], people: number, privateFeed?: { only?: strin
   const { t, label } = useLocale()
   const { view, library, data, guard } = useCinema()
   const plaza = !privateFeed && view.tab === "square"
-  const [skipWatched, setSkipWatched] = useState(() => {
-    try { return localStorage.getItem("pickwave.hideWatched") === "1" } catch { return false }
-  })
-  const hideWatched = plaza && !!data.user && skipWatched
+  const watchKey = privateFeed ? "pickwave.private.hideWatched" : "pickwave.hideWatched"
+  const [skipWatched, setSkipWatched] = useState(!!privateFeed)
+  useLayoutEffect(() => {
+    try {
+      const value = localStorage.getItem(watchKey)
+      if (value !== null) setSkipWatched(value === "1")
+    } catch { /* Keep the feed default when storage is unavailable. */ }
+  }, [watchKey])
+  const hideWatched = (plaza || !!privateFeed) && !!data.user && skipWatched
   function toggleWatched() {
     guard(() => {
       setSkipWatched(!hideWatched)
-      try { localStorage.setItem("pickwave.hideWatched", hideWatched ? "0" : "1") } catch { /* Use in-memory state */ }
+      try { localStorage.setItem(watchKey, hideWatched ? "0" : "1") } catch { /* Use in-memory state */ }
     }, t("登录后可以隐藏你看过的内容。", "Sign in to hide what you’ve already watched."))
   }
   const [kind, setKind] = useState("全部")
@@ -59,7 +64,7 @@ function useListing(items: Entry[], people: number, privateFeed?: { only?: strin
   const candidates = items.filter(p =>
     (kind === "全部" || p.kind === kind) && (order !== "consensus" || p.votes === people),
   )
-  const { active: matches, minutes, menu, summary, resetTime } = useDuration(candidates)
+  const { active: matches, minutes, menu, resetTime } = useDuration(candidates)
   const visible = hideWatched ? matches.filter(p => !library.get(p.id)?.watched) : matches
   const { items: filtered, top } = rankPicks(visible, order === "latest")
   const batch = useWatchSelection(filtered, [privateFeed?.only, kind, minutes, order, hideWatched].join("/"))
@@ -79,13 +84,13 @@ function useListing(items: Entry[], people: number, privateFeed?: { only?: strin
         {(plaza || privateFeed) && batch.launch}
       </div>
       <div className="arrange">
-        {privateFeed && summary}
-        {plaza && (
+        {(plaza || privateFeed) && (
           <button type="button" role="switch" aria-checked={hideWatched} className="hide-watched" onClick={toggleWatched}>
             <span aria-hidden="true" />
             {t("隐藏已看", "Hide watched")}
           </button>
         )}
+        {privateFeed && <RuntimeSummary items={filtered} />}
         <div className="pick-menus">
           {menu}
           <FilterMenu label={t("推荐排序", "Sort picks")} choices={choices} value={order} onChange={setOrder} />
@@ -166,7 +171,7 @@ function useListing(items: Entry[], people: number, privateFeed?: { only?: strin
       )}
     />
   )
-  return { filtered, controls, launch: batch.launch, reset, list: <>{list}{batch.bar}</> }
+  return { filtered, skipped: matches.length - filtered.length, toggleWatched, controls, launch: batch.launch, reset, list: <>{list}{batch.bar}</> }
 }
 
 function Cards({
@@ -384,8 +389,8 @@ function PrivateWelcome() {
     <FirstPick>
       <h3>{data.user ? t("和朋友一起攒节目单", "Build a watchlist with friends") : t("群友推荐，登录就能看", "Sign in for your friends’ picks")}</h3>
       <p>{data.user
-        ? t("加入群组后，这里会自动合并群友的推荐，跳过你看过的节目。", "Join a group to see everyone’s picks here. We’ll skip what you’ve watched.")
-        : t("私域汇总你加入的群组的推荐内容，并会自动去重、跳过已看的内容。也可以切到广场，看看大家都在推荐什么。", "Private brings your groups’ picks together, removes duplicates and skips titles you’ve watched. Switch to Public to see what everyone recommends.")}</p>
+        ? t("加入群组后，这里会合并群友的推荐。关闭「隐藏已看」就能回顾看过的节目。", "Join a group to see everyone’s picks here. Turn off Hide watched to revisit past picks.")
+        : t("私域会合并各群组的推荐，重复的节目只显示一次。也可以切到广场，看看大家都在推荐什么。", "Private combines your groups’ picks and removes duplicates. Switch to Public to see what everyone recommends.")}</p>
       <div className="actions">
         {data.user ? (
           <>
@@ -455,10 +460,10 @@ export function Home() {
   const chosen = new Set(only ? [only] : data.clubs.map((c) => c.id))
   const union = forClubs(data.shares, all, chosen)
   const voters = new Set(data.shares.filter(s => chosen.has(s.club)).map(s => s.name)).size
-  const unseen = union.filter((s) => !library.get(s.id)?.watched)
-  const friends = useListing(unseen, voters, { only })
+  const friends = useListing(union, voters, { only })
   const pool = plaza ? square.filtered : friends.filtered
-  const skipped = union.length - unseen.length
+  const pending = friends.filtered.filter(s => !library.get(s.id)?.watched).length
+  const skipped = friends.skipped
   const changeGroup = (id: string) => {
     setSelected(id)
     friends.reset()
@@ -482,7 +487,7 @@ export function Home() {
               <Plus size={20} strokeWidth={2.7} />
               {t("推荐内容", "Recommend")}
             </button>
-            {!pool.length ? (
+            {(plaza ? pool.length : pending) === 0 ? (
               <button className="btn vanilla" onClick={() => open({ type: "search" })}>
                 <ListVideo size={19} strokeWidth={2.4} />
                 {t("浏览推荐", "Browse picks")}
@@ -528,7 +533,7 @@ export function Home() {
             {plaza ? (
               <span className="stats live">{en ? countOf(data.people, "contributor") : data.people + " 人参与"}<span> · {en ? countOf(entries.length, "pick") : entries.length + " 个节目"}</span></span>
             ) : !!data.clubs.length && (
-              <span className="stats live">{en ? pool.length + " to watch" : pool.length + " 个待看"}<span> · {en ? countOf(chosen.size, "group") : chosen.size + " 个群组"}</span></span>
+              <span className="stats live">{en ? pending + " to watch" : pending + " 个待看"}<span> · {en ? countOf(chosen.size, "group") : chosen.size + " 个群组"}</span></span>
             )}
           </div>
           <FeedSwitch />
@@ -560,14 +565,17 @@ export function Home() {
                 )}
               </div>
             </div>
-            {unseen.length ? (
-              <>{friends.controls}{friends.list}</>
+            {!!union.length && friends.controls}
+            {union.length > skipped ? (
+              friends.list
             ) : (
               <FirstPick>
                 <h3>{union.length ? t("这份节目单你都看过啦", "You’re all caught up!") : t("群友还没分享内容", "No picks from your groups yet")}</h3>
-                <p>{union.length ? t("有新的群友推荐时，节目会自动出现在这里。", "New recommendations will show up here.") : t("看到有趣的视频，记得分享给群友。", "Found something fun? Share it with your groups.")}</p>
+                <p>{union.length ? t("关闭「隐藏已看」，就能回顾群友推荐的节目。", "Turn off Hide watched to revisit your groups’ picks.") : t("看到有趣的视频，记得分享给群友。", "Found something fun? Share it with your groups.")}</p>
                 <div className="actions">
-                  {only && data.clubs.length > 1 ? (
+                  {union.length ? (
+                    <button className="btn vanilla" onClick={friends.toggleWatched}><Eye size={17} />{t("显示已看", "Show watched")}</button>
+                  ) : only && data.clubs.length > 1 ? (
                     <button className="btn vanilla" onClick={() => changeGroup("")}>{t("查看全部群组", "See all groups")}</button>
                   ) : (
                     <button className="btn vanilla" onClick={() => go("square")}><Globe2 size={17} />{t("去广场逛逛", "Explore Public")}</button>

@@ -34,13 +34,27 @@ function runtimeChoice(minutes: Runtime, t: ReturnType<typeof useLocale>["t"]) {
 
 const runtimes: Runtime[] = [0, 5, 15, 30, 60, "60+"]
 
-export function useDuration<T extends Entry>(shelf: T[]) {
+export function RuntimeSummary({ items }: { items: Entry[] }) {
   const { t, en } = useLocale()
+  const timed = items.filter(s => s.duration)
+  if (!timed.length) return null
+  const seconds = timed.reduce((sum, s) => sum + (s.duration || 0), 0)
+  return (
+    <span className="runtime-summary">
+      <Clock3 size={16} />
+      <span>
+        {en ? countOf(timed.length, "video") + " · " : timed.length + " 个视频共 "}{printDuration(seconds)}
+        {timed.length < items.length && <> <span className="runtime-note">{t("（仅计已知时长）", "(known runtimes only)")}</span></>}
+      </span>
+    </span>
+  )
+}
+
+export function useDuration<T extends Entry>(shelf: T[]) {
+  const { t } = useLocale()
   const [minutes, setMinutes] = useState<Runtime>(0)
   const canLimit = (shelf.length > 1 && shelf.some((s) => s.duration)) || (!!minutes && shelf.length > 0)
   const active = minutes ? shelf.filter(s => matchesRuntime(s.duration, minutes)) : shelf
-  const timed = active.filter((s) => s.duration)
-  const seconds = timed.reduce((sum, s) => sum + (s.duration || 0), 0)
   const menu = (
     <FilterMenu
       label={t("节目时长", "Runtime")}
@@ -49,18 +63,9 @@ export function useDuration<T extends Entry>(shelf: T[]) {
       onChange={value => setMinutes(runtimes.find(m => String(m) === value) ?? 0)}
     />
   )
-  const summary = timed.length > 0 && (
-    <span className="runtime-summary">
-      <Clock3 size={16} />
-      <span>
-        {en ? countOf(timed.length, "video") + " · " : timed.length + " 个视频共 "}{printDuration(seconds)}
-        {timed.length < active.length && <> <span className="runtime-note">{t("（仅计已知时长）", "(known runtimes only)")}</span></>}
-      </span>
-    </span>
-  )
   const duration = canLimit && (
-    <div className="shelf-duration">{summary}{menu}</div>
+    <div className="shelf-duration"><RuntimeSummary items={active} />{menu}</div>
   )
 
-  return { active, duration, menu, summary, minutes, limited: !!minutes, resetTime: () => setMinutes(0) }
+  return { active, duration, menu, minutes, limited: !!minutes, resetTime: () => setMinutes(0) }
 }

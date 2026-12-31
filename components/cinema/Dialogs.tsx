@@ -244,7 +244,7 @@ function Rules() {
       <section>
         <h3>{t("放映厅的私域节目单", "Your private feed")}</h3>
         <p>
-          {t("首页默认打开「私域」，合并群友推荐，去重并跳过已看。默认按推荐人数排序，人数相同时，更多群组推荐的节目排在前面。切到「广场」可看全站推荐。两边都能按分类和时长挑选节目。", "Home opens in Private. We combine your groups’ picks, remove duplicates and skip what you’ve watched. Picks with more votes come first. More groups break a tie. Switch to Public to explore everyone’s picks. Both feeds let you choose a category and runtime.")}
+          {t("私域合并各群组的推荐，重复的节目只显示一次。默认按推荐人数排序，人数相同时，更多群组推荐的节目排在前面。私域默认隐藏已看，关闭「隐藏已看」即可回顾。私域和广场会分别记住这个选择。", "Private combines your groups’ picks and removes duplicates. Picks with more votes come first. More groups break a tie. Private hides watched titles by default. Turn off Hide watched to revisit them. Private and Public remember your choices separately.")}
         </p>
       </section>
       <p className="help">

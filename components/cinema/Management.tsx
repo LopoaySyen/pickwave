@@ -58,7 +58,7 @@ export function Management() {
   const shelves = [
     { name: t("我推荐的", "My picks"), icon: Send, title: t("还没分享过内容", "You haven’t shared a pick yet"), body: t("在这里可以编辑推荐语、调整分享群组或撤回推荐。", "Edit your notes, change which groups see a pick or remove a recommendation here.") },
     { name: t("想看", "Watchlist"), icon: Bookmark, title: t("还没有想看的节目", "Your watchlist is empty"), body: t("点一下封面上的书签，就能把节目收进来。", "Tap the bookmark on a cover to save it here.") },
-    { name: t("看过", "Watched"), icon: Eye, title: t("还没有观看记录", "No watch history yet"), body: t("标记看过后，放映厅的私域节目单会自动跳过它。", "Mark a title as watched and your private feed will skip it.") },
+    { name: t("看过", "Watched"), icon: Eye, title: t("还没有观看记录", "No watch history yet"), body: t("标记看过的节目会出现在这里。私域默认隐藏这些节目。", "Watched picks appear here. Private hides them by default.") },
   ]
   if (recent.length || tab === 3) shelves.push({
     name: t("待确认", "Opened"), icon: History,
